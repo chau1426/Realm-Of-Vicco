@@ -1,0 +1,8 @@
+{
+  "name": "REALM OF VICCO",
+  "description": "Giao điểm huyền bí giữa thực tại và đa vũ trụ – Dark Romantic, Gothic Victorian literary archive với Đa Vũ Trụ, Phòng Nhạc Đĩa Than và Hư Vô Địa Vực.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

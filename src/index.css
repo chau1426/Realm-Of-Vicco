@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-back-black: #16131F;
+    --color-mountain-heather: #F0D9E4;
+    --color-decanting: #C1A0AC;
+    --color-victorian-cottage: #D1C5CC;
+    --color-purple-mauve: #9A8B91;
+  }
+
+  body {
+    background-color: #16131F;
+    color: #D1C5CC;
+    font-family: 'Lora', Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-title {
+    font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .font-cormorant {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .font-playfair {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .font-lora {
+    font-family: 'Lora', Georgia, serif;
+  }
+
+  .font-script {
+    font-family: 'Great Vibes', cursive;
+  }
+}
+
+/* Custom delicate Gothic Victorian scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #16131F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9A8B91/40;
+  border-radius: 3px;
+  border: 1px solid rgba(240, 217, 228, 0.1);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C1A0AC;
+}
+
+/* Vinyl spinning animation */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 20s linear infinite;
+}
+
+.animate-spin-slow-paused {
+  animation-play-state: paused;
+}
+
+/* Atmospheric candlelight flicker */
+@keyframes candleFlicker {
+  0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 8px rgba(240, 217, 228, 0.4)); }
+  50% { opacity: 0.65; filter: drop-shadow(0 0 4px rgba(193, 160, 172, 0.3)); }
+  75% { opacity: 0.95; filter: drop-shadow(0 0 12px rgba(240, 217, 228, 0.6)); }
+}
+
+.candle-flicker {
+  animation: candleFlicker 3.5s ease-in-out infinite;
+}
