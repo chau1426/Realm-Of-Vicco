@@ -85,3 +85,90 @@
 .candle-flicker {
   animation: candleFlicker 3.5s ease-in-out infinite;
 }
+
+/* 1. Chìa khóa Tiền Sảnh: Phát sáng nhẹ & Xoay nhẹ (Dark Romantic Glow & Tilt) */
+@keyframes keySoftGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(193, 160, 172, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(240, 217, 228, 0.85));
+  }
+}
+
+.key-glow-active {
+  animation: keySoftGlow 2.5s ease-in-out infinite;
+}
+
+/* 2. Ổ khóa bí ẩn Khu Vực Chưa Khả Dụng: Ánh sáng mờ ảo & Gợn sóng nhỏ (Ethereal Mist & Ripple Waves) */
+@keyframes lockMistAura {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.95);
+    filter: blur(12px) drop-shadow(0 0 14px rgba(193, 160, 172, 0.4));
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.28);
+    filter: blur(18px) drop-shadow(0 0 26px rgba(240, 217, 228, 0.8));
+  }
+}
+
+.animate-lock-mist {
+  animation: lockMistAura 2.8s ease-in-out infinite;
+}
+
+@keyframes lockRippleExpand {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-ripple-1 {
+  animation: lockRippleExpand 2.2s cubic-bezier(0.1, 0.7, 0.3, 1) infinite;
+}
+
+.animate-ripple-2 {
+  animation: lockRippleExpand 2.2s cubic-bezier(0.1, 0.7, 0.3, 1) infinite 0.7s;
+}
+
+.animate-ripple-3 {
+  animation: lockRippleExpand 2.2s cubic-bezier(0.1, 0.7, 0.3, 1) infinite 1.4s;
+}
+
+/* 3. Biểu tượng cổng: Rung nhẹ & Chuyển màu tinh tế (Portal Resonant Shudder & Subtle Color Shift) */
+@keyframes portalShudder {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate3d(-1.5px, 0.8px, 0) rotate(-1.2deg);
+  }
+  30% {
+    transform: translate3d(1.5px, -0.8px, 0) rotate(1.2deg);
+  }
+  45% {
+    transform: translate3d(-1px, -0.6px, 0) rotate(-0.8deg);
+  }
+  60% {
+    transform: translate3d(1px, 0.6px, 0) rotate(0.8deg);
+  }
+  75% {
+    transform: translate3d(-0.6px, 0.3px, 0) rotate(-0.4deg);
+  }
+}
+
+.hover-portal-resonate:hover {
+  animation: portalShudder 0.7s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+  color: #F0D9E4;
+  filter: drop-shadow(0 0 8px rgba(240, 217, 228, 0.65));
+}
+

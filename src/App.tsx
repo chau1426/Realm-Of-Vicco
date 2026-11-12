@@ -11,8 +11,18 @@ import {
   VoidWhisper,
   getNextTrackIndex,
   getAdaptiveTrackIndex,
+  updateRecentlyVisited,
+  clampVolume,
+  isYouTubeEndedEvent,
+  extractPlaybackInfo,
+  decideAutoAdvanceAction,
 } from './utils/realmLogic';
-import { realmAudio } from './utils/audioEngine';
+import {
+  realmAudio,
+  syncAllAudioVolume,
+  dispatchYouTubeCommand,
+  dispatchYouTubeListening,
+} from './utils/audioEngine';
 
 // Components
 import { Navbar } from './components/Navbar';
@@ -62,13 +72,38 @@ export default function App() {
     }
   });
 
+  // Recently Visited Universes (Vũ Trụ Vừa Mở - tối đa 5)
+  const [recentlyVisitedIds, setRecentlyVisitedIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('vicco_recently_visited');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Music Player State
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isShuffle, setIsShuffle] = useState(false);
+  const [isLooping, setIsLooping] = useState(false);
+  const [isAutoAdvance, setIsAutoAdvance] = useState(true);
   const [isAdaptiveNav, setIsAdaptiveNav] = useState(true);
   const [isVinylCrackle, setIsVinylCrackle] = useState(false);
-  const [volume, setVolume] = useState(0.7);
+  const [crackleVolume, setCrackleVolume] = useState(0.25);
+  const [volume, setVolume] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vicco_volume');
+      return saved ? clampVolume(parseFloat(saved)) : 0.7;
+    } catch {
+      return 0.7;
+    }
+  });
+
+  const currentTrack = TRACKS_DATA[currentTrackIndex] || TRACKS_DATA[0];
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(() => currentTrack.defaultDuration || 200);
+  const prevTrackIdRef = useRef(currentTrack.youtubeId);
 
   // Whispers (Không Gian Hư Vô)
   const [whispers, setWhispers] = useState<VoidWhisper[]>(() => {
@@ -99,6 +134,10 @@ export default function App() {
   }, [bookmarkedIds]);
 
   useEffect(() => {
+    localStorage.setItem('vicco_recently_visited', JSON.stringify(recentlyVisitedIds));
+  }, [recentlyVisitedIds]);
+
+  useEffect(() => {
     localStorage.setItem('vicco_void_whispers', JSON.stringify(whispers));
   }, [whispers]);
 
@@ -106,14 +145,40 @@ export default function App() {
     localStorage.setItem('vicco_resonated', JSON.stringify(resonatedIds));
   }, [resonatedIds]);
 
-  // Handle Vinyl Crackle audio toggling
+  // Synchronize master volume across all players (YouTube iframe & Web Audio)
+  const handleChangeVolume = (newVal: number, withChime = false) => {
+    const clamped = clampVolume(newVal);
+    setVolume(clamped);
+    try {
+      localStorage.setItem('vicco_volume', clamped.toString());
+    } catch {
+      // safe ignore
+    }
+    syncAllAudioVolume(clamped, crackleVolume, withChime);
+  };
+
+  useEffect(() => {
+    syncAllAudioVolume(volume, crackleVolume);
+  }, [volume, crackleVolume]);
+
+  // Handle Vinyl Crackle audio toggling with intensity
   useEffect(() => {
     if (isVinylCrackle && isPlaying) {
-      realmAudio.startVinylCrackle(0.25 * volume);
+      realmAudio.startVinylCrackle(crackleVolume * volume);
     } else {
       realmAudio.stopVinylCrackle();
     }
-  }, [isVinylCrackle, isPlaying, volume]);
+  }, [isVinylCrackle, isPlaying, volume, crackleVolume]);
+
+  // Handle Play / Pause command dispatch to YouTube iframe
+  useEffect(() => {
+    dispatchYouTubeCommand('hidden-youtube-audio-player', isPlaying ? 'playVideo' : 'pauseVideo');
+    dispatchYouTubeCommand('inline-youtube-audio-player', isPlaying ? 'playVideo' : 'pauseVideo');
+    if (isPlaying) {
+      setTimeout(() => syncAllAudioVolume(volume, crackleVolume), 200);
+      setTimeout(() => syncAllAudioVolume(volume, crackleVolume), 800);
+    }
+  }, [isPlaying, volume, crackleVolume]);
 
   // Handle Adaptive Navigation: update track when navigating if enabled
   const handleNavigate = (section: 'foyer' | 'multiverse' | 'music' | 'chronicles') => {
@@ -159,6 +224,7 @@ export default function App() {
   const handleNextTrack = () => {
     const nextIdx = getNextTrackIndex(currentTrackIndex, TRACKS_DATA.length, isShuffle);
     setCurrentTrackIndex(nextIdx);
+    setCurrentTime(0);
     setIsPlaying(true);
   };
 
@@ -166,21 +232,31 @@ export default function App() {
     const prevIdx =
       (currentTrackIndex - 1 + TRACKS_DATA.length) % TRACKS_DATA.length;
     setCurrentTrackIndex(prevIdx);
+    setCurrentTime(0);
     setIsPlaying(true);
   };
 
   const handleSelectTrack = (index: number) => {
     setCurrentTrackIndex(index);
+    setCurrentTime(0);
     setIsPlaying(true);
   };
 
   const handlePlayThemeSong = (youtubeId: string, title: string, artist: string) => {
-    // Look for track in playlist or play it
     const existingIndex = TRACKS_DATA.findIndex((t) => t.youtubeId === youtubeId);
     if (existingIndex >= 0) {
       setCurrentTrackIndex(existingIndex);
     }
+    setCurrentTime(0);
     setIsPlaying(true);
+  };
+
+  // Scrub or jump to specific timestamp in track
+  const handleSeek = (newTime: number) => {
+    const clamped = Math.max(0, Math.min(duration, newTime));
+    setCurrentTime(clamped);
+    dispatchYouTubeCommand('hidden-youtube-audio-player', 'seekTo', [clamped, true]);
+    dispatchYouTubeCommand('inline-youtube-audio-player', 'seekTo', [clamped, true]);
   };
 
   // Void Whispers Handlers
@@ -190,7 +266,6 @@ export default function App() {
 
   const handleResonate = (whisperId: string) => {
     if (resonatedIds.includes(whisperId)) {
-      // Un-resonate
       setResonatedIds((prev) => prev.filter((id) => id !== whisperId));
       setWhispers((prev) =>
         prev.map((w) =>
@@ -198,7 +273,6 @@ export default function App() {
         )
       );
     } else {
-      // Resonate
       setResonatedIds((prev) => [...prev, whisperId]);
       setWhispers((prev) =>
         prev.map((w) =>
@@ -208,15 +282,106 @@ export default function App() {
     }
   };
 
+  // Open Universe Portal and record to Recently Visited (max 5)
+  const handleOpenUniverse = (universe: UniverseProfile) => {
+    setActivePortalUniverse(universe);
+    setRecentlyVisitedIds((prev) => updateRecentlyVisited(prev, universe.id, 5));
+  };
+
   // Selected key in Hero jumps to universe
   const handleSelectKeyUniverse = (universeId: string) => {
     const universe = UNIVERSES_DATA.find((u) => u.id === universeId);
     if (universe) {
-      setActivePortalUniverse(universe);
+      handleOpenUniverse(universe);
     }
   };
 
-  const currentTrack = TRACKS_DATA[currentTrackIndex] || TRACKS_DATA[0];
+  // Seamless track transitions: load new track into active iframe without remounting DOM
+  useEffect(() => {
+    if (prevTrackIdRef.current !== currentTrack.youtubeId) {
+      prevTrackIdRef.current = currentTrack.youtubeId;
+      setCurrentTime(0);
+      setDuration(currentTrack.defaultDuration || 200);
+
+      const cmd = isPlaying ? 'loadVideoById' : 'cueVideoById';
+      dispatchYouTubeCommand('hidden-youtube-audio-player', cmd, [currentTrack.youtubeId]);
+      dispatchYouTubeCommand('inline-youtube-audio-player', cmd, [currentTrack.youtubeId]);
+
+      setTimeout(() => {
+        dispatchYouTubeListening('hidden-youtube-audio-player');
+        syncAllAudioVolume(volume, crackleVolume);
+      }, 350);
+      setTimeout(() => {
+        syncAllAudioVolume(volume, crackleVolume);
+      }, 950);
+    }
+  }, [currentTrack.youtubeId, isPlaying, volume, crackleVolume, currentTrack.defaultDuration]);
+
+  // Smooth playback clock (synchronizes UI, never stops or cuts off song prematurely)
+  useEffect(() => {
+    if (!isPlaying) return;
+    const interval = setInterval(() => {
+      setCurrentTime((prev) => {
+        if (duration > 0 && prev >= duration) {
+          return duration; // wait for natural YouTube onStateChange ended event
+        }
+        return prev + 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isPlaying, duration]);
+
+  // Handle YouTube Iframe API postMessages (real timestamps & legitimate ENDED events)
+  useEffect(() => {
+    const handleYouTubeMessage = (event: MessageEvent) => {
+      try {
+        let data = event.data;
+        if (typeof data === 'string') {
+          try {
+            data = JSON.parse(data);
+          } catch {
+            return;
+          }
+        }
+
+        // 1. Capture real timestamps and total duration emitted by YouTube API
+        const pb = extractPlaybackInfo(data);
+        if (pb) {
+          if (typeof pb.currentTime === 'number') {
+            setCurrentTime(pb.currentTime);
+          }
+          if (typeof pb.duration === 'number' && pb.duration > 0) {
+            setDuration(pb.duration);
+          }
+        }
+
+        // 2. Only advance when track truly ended
+        if (isYouTubeEndedEvent(data)) {
+          const action = decideAutoAdvanceAction(isLooping, isAutoAdvance);
+          if (action === 'loop') {
+            setCurrentTime(0);
+            dispatchYouTubeCommand('hidden-youtube-audio-player', 'seekTo', [0, true]);
+            dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+            setIsPlaying(true);
+          } else if (action === 'next') {
+            const nextIdx = getNextTrackIndex(currentTrackIndex, TRACKS_DATA.length, isShuffle);
+            setCurrentTrackIndex(nextIdx);
+            setCurrentTime(0);
+            setIsPlaying(true);
+          } else {
+            // Naturally finished song without auto-advance
+            setIsPlaying(false);
+            setCurrentTime(0);
+          }
+        }
+      } catch {
+        // Safe ignore non-player messages
+      }
+    };
+
+    window.addEventListener('message', handleYouTubeMessage);
+    return () => window.removeEventListener('message', handleYouTubeMessage);
+  }, [currentTrackIndex, isShuffle, isLooping, isAutoAdvance]);
 
   return (
     <div className="relative min-h-screen text-[#D1C5CC] font-lora">
@@ -281,8 +446,9 @@ export default function App() {
           {/* Section 2: ĐA VŨ TRỤ (Multiverse Archives) */}
           <MultiverseSection
             universes={UNIVERSES_DATA}
-            onSelectUniverse={(universe) => setActivePortalUniverse(universe)}
+            onSelectUniverse={handleOpenUniverse}
             bookmarkedIds={bookmarkedIds}
+            recentlyVisitedIds={recentlyVisitedIds}
           />
 
           <VictorianDivider className="max-w-2xl mx-auto" />
@@ -298,12 +464,22 @@ export default function App() {
             onSelectTrack={handleSelectTrack}
             isShuffle={isShuffle}
             onToggleShuffle={() => setIsShuffle((prev) => !prev)}
+            isLooping={isLooping}
+            onToggleLoop={() => setIsLooping((prev) => !prev)}
+            isAutoAdvance={isAutoAdvance}
+            onToggleAutoAdvance={() => setIsAutoAdvance((prev) => !prev)}
             isAdaptiveNav={isAdaptiveNav}
             onToggleAdaptiveNav={() => setIsAdaptiveNav((prev) => !prev)}
             isVinylCrackle={isVinylCrackle}
             onToggleVinylCrackle={() => setIsVinylCrackle((prev) => !prev)}
+            crackleVolume={crackleVolume}
+            onChangeCrackleVolume={(val) => setCrackleVolume(val)}
             volume={volume}
-            onChangeVolume={(val) => setVolume(val)}
+            onChangeVolume={(val) => handleChangeVolume(val, true)}
+            currentTime={currentTime}
+            duration={duration}
+            onSeek={handleSeek}
+            currentSection={currentSection}
           />
 
           <VictorianDivider className="max-w-2xl mx-auto" />
@@ -336,18 +512,40 @@ export default function App() {
           onNextTrack={handleNextTrack}
           onOpenMusicRoom={() => handleNavigate('music')}
           volume={volume}
-          onChangeVolume={(val) => setVolume(val)}
+          onChangeVolume={(val) => handleChangeVolume(val, false)}
+          currentTime={currentTime}
+          duration={duration}
         />
 
-        {/* Hidden or Clean Background Audio YouTube Player */}
-        <div className="sr-only">
+        {/*
+          Robust YouTube Audio Engine:
+          Placed off-screen with standard non-zero dimensions (240x160) and tiny opacity,
+          preventing modern browsers / YouTube from throttling or pausing audio.
+          Maintains persistent iframe instance across track switches via loadVideoById.
+        */}
+        <div
+          className="fixed -bottom-48 -right-48 w-60 h-40 opacity-[0.002] pointer-events-none z-[-50] overflow-hidden"
+          aria-hidden="true"
+        >
           <iframe
             id="hidden-youtube-audio-player"
-            src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?enablejsapi=1&autoplay=${
-              isPlaying ? '1' : '0'
-            }&playsinline=1`}
+            src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?enablejsapi=1&autoplay=0&playsinline=1&controls=0&disablekb=1&fs=0&rel=0`}
             title="Realm Background Audio"
+            className="w-full h-full"
             allow="autoplay; encrypted-media"
+            onLoad={() => {
+              dispatchYouTubeListening('hidden-youtube-audio-player');
+              setTimeout(() => {
+                dispatchYouTubeListening('hidden-youtube-audio-player');
+                syncAllAudioVolume(volume, crackleVolume);
+                if (isPlaying) {
+                  dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+                }
+              }, 400);
+              setTimeout(() => {
+                syncAllAudioVolume(volume, crackleVolume);
+              }, 1200);
+            }}
           />
         </div>
 

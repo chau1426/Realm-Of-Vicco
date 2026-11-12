@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { UniverseProfile } from '../utils/realmLogic';
-import { VictorianCorner, VictorianDivider, WaxSealIcon, SkeletonKeyIcon } from './VictorianOrnaments';
+import {
+  VictorianCorner,
+  VictorianDivider,
+  WaxSealIcon,
+  SkeletonKeyIcon,
+  PortalGatewayIcon,
+} from './VictorianOrnaments';
 import { X, ExternalLink, Play, Disc3, Check, Bookmark } from 'lucide-react';
 
 interface PortalModalProps {
@@ -43,8 +49,9 @@ export const PortalModal: React.FC<PortalModalProps> = ({
         {/* Top Header Bar */}
         <div className="relative px-6 py-4 border-b border-[#C1A0AC]/25 flex items-center justify-between bg-[#16131F]/95">
           <div className="flex items-center gap-3">
+            <PortalGatewayIcon size={16} className="text-[#C1A0AC] hover-portal-resonate" />
             <span className="text-xs uppercase tracking-widest text-[#C1A0AC] font-serif">
-              ✦ Cánh Cổng Không Gian · {universe.categoryLabel}
+              Cánh Cổng Không Gian · {universe.categoryLabel}
             </span>
           </div>
 
@@ -93,15 +100,20 @@ export const PortalModal: React.FC<PortalModalProps> = ({
 
               {/* Action Buttons below portrait */}
               <div className="w-full max-w-[320px] mt-4 flex flex-col gap-2.5">
-                {/* Teleport Point Link */}
+                {/* Teleport Point Link with Portal Icon */}
                 <a
                   href={universe.teleportUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-3 px-4 rounded-lg bg-[#C1A0AC] hover:bg-[#F0D9E4] text-[#16131F] font-serif font-semibold text-sm tracking-wide text-center flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-[0_0_20px_rgba(240,217,228,0.4)] cursor-pointer"
+                  className="group/teleport w-full py-3 px-4 rounded-lg bg-[#C1A0AC] hover:bg-[#F0D9E4] text-[#16131F] font-serif font-semibold text-sm tracking-wide text-center flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-[0_0_20px_rgba(240,217,228,0.5)] cursor-pointer"
                 >
+                  <PortalGatewayIcon
+                    size={16}
+                    color="#16131F"
+                    className="group-hover/teleport:hover-portal-resonate transition-all"
+                  />
                   <span>Điểm Dịch Chuyển</span>
-                  <ExternalLink size={15} />
+                  <ExternalLink size={15} className="group-hover/teleport:translate-x-0.5 transition-transform" />
                 </a>
 
                 {/* Bookmark Seal Button */}
@@ -191,20 +203,37 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 </div>
               )}
 
-              {/* Introduction Story with Editorial Drop Caps */}
-              <div className="prose prose-invert max-w-none text-sm text-[#D1C5CC] space-y-4 font-lora leading-relaxed">
-                {paragraphs.map((p, i) => (
-                  <p
-                    key={i}
-                    className={
-                      i === 0
-                        ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
-                        : ''
-                    }
-                  >
-                    {p}
-                  </p>
-                ))}
+              {/* Introduction Story with Editorial Drop Caps and Poetic Stanzas */}
+              <div className="prose prose-invert max-w-none text-sm text-[#D1C5CC] space-y-5 font-lora leading-relaxed">
+                {paragraphs.map((p, i) => {
+                  const isPoem = p.includes('Hỡi ân nhân') || p.includes('Gương kia ngự ở trên tường') || p.startsWith('“') || p.includes('\n');
+
+                  if (isPoem && (p.includes('Hỡi ân nhân') || p.includes('Gương kia'))) {
+                    return (
+                      <div
+                        key={i}
+                        className="p-4 sm:p-5 rounded-r-xl bg-[#16131F]/90 border-l-2 border-[#C1A0AC] shadow-[inset_0_0_20px_rgba(193,160,172,0.1)] my-4"
+                      >
+                        <p className="whitespace-pre-line font-serif italic text-[#F0D9E4] text-sm sm:text-base leading-relaxed tracking-wide">
+                          {p}
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <p
+                      key={i}
+                      className={
+                        i === 1 || (i === 0 && !isPoem)
+                          ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
+                          : ''
+                      }
+                    >
+                      {p}
+                    </p>
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { SkeletonKeyIcon, VictorianCorner, VictorianDivider } from './VictorianOrnaments';
+import { SkeletonKeyIcon, VictorianCorner, VictorianDivider, PortalGatewayIcon } from './VictorianOrnaments';
 import { Compass, Disc3, KeyRound, Sparkles } from 'lucide-react';
 
 interface HeroFoyerProps {
@@ -87,18 +87,22 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
         <div className="flex flex-wrap items-center justify-center gap-5 my-6">
           <button
             onClick={onNavigateToMultiverse}
-            className="group relative px-8 py-3.5 rounded-lg border border-[#C1A0AC] bg-[#16131F]/90 text-[#F0D9E4] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:bg-[#C1A0AC] hover:text-[#16131F] hover:shadow-[0_0_24px_rgba(193,160,172,0.35)] flex items-center gap-3 cursor-pointer"
+            className="group relative px-8 py-3.5 rounded-lg border border-[#C1A0AC] bg-[#16131F]/90 text-[#F0D9E4] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:bg-[#C1A0AC] hover:text-[#16131F] hover:shadow-[0_0_24px_rgba(193,160,172,0.45)] flex items-center gap-3 cursor-pointer"
           >
-            <Compass size={18} className="text-[#C1A0AC] group-hover:text-[#16131F] transition-colors" />
+            {/* Portal gateway icon that gently shudders and shifts color on hover */}
+            <PortalGatewayIcon
+              size={20}
+              className="text-[#C1A0AC] group-hover:text-[#16131F] group-hover:hover-portal-resonate transition-colors duration-300"
+            />
             <span className="font-serif font-semibold">ĐA VŨ TRỤ</span>
-            <span className="text-xs opacity-60 font-sans tracking-normal">→</span>
+            <span className="text-xs opacity-60 font-sans tracking-normal group-hover:translate-x-1 transition-transform">→</span>
           </button>
 
           <button
             onClick={onOpenMusicRoom}
-            className="group relative px-8 py-3.5 rounded-lg border border-[#9A8B91]/50 bg-[#16131F]/90 text-[#D1C5CC] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:border-[#F0D9E4] hover:text-[#F0D9E4] hover:shadow-[0_0_20px_rgba(240,217,228,0.2)] flex items-center gap-3 cursor-pointer"
+            className="group relative px-8 py-3.5 rounded-lg border border-[#9A8B91]/50 bg-[#16131F]/90 text-[#D1C5CC] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:border-[#F0D9E4] hover:text-[#F0D9E4] hover:shadow-[0_0_20px_rgba(240,217,228,0.25)] flex items-center gap-3 cursor-pointer"
           >
-            <Disc3 size={18} className="text-[#C1A0AC] group-hover:rotate-90 transition-transform duration-500" />
+            <Disc3 size={18} className="text-[#C1A0AC] group-hover:rotate-90 group-hover:text-[#F0D9E4] transition-all duration-500" />
             <span className="font-serif font-semibold">PHÒNG NHẠC</span>
             <span className="text-xs opacity-60 font-sans tracking-normal">♫</span>
           </button>
@@ -118,15 +122,24 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
               <div
                 key={item.id}
                 onClick={item.action}
-                className="group relative p-5 rounded-lg bg-[#16131F]/80 border border-[#9A8B91]/30 hover:border-[#C1A0AC] hover:bg-[#16131F] transition-all duration-300 cursor-pointer flex flex-col justify-between shadow-lg hover:shadow-[0_4px_24px_rgba(193,160,172,0.18)]"
+                className="group relative p-5 rounded-lg bg-[#16131F]/80 border border-[#9A8B91]/30 hover:border-[#F0D9E4] hover:bg-[#16131F] transition-all duration-500 cursor-pointer flex flex-col justify-between shadow-lg hover:shadow-[0_6px_28px_rgba(193,160,172,0.25)]"
               >
                 {/* Victorian corner ornaments */}
-                <VictorianCorner position="top-left" className="absolute top-1 left-1 opacity-40 group-hover:opacity-90 transition-opacity" />
-                <VictorianCorner position="bottom-right" className="absolute bottom-1 right-1 opacity-40 group-hover:opacity-90 transition-opacity" />
+                <VictorianCorner position="top-left" className="absolute top-1 left-1 opacity-40 group-hover:opacity-95 transition-opacity" />
+                <VictorianCorner position="bottom-right" className="absolute bottom-1 right-1 opacity-40 group-hover:opacity-95 transition-opacity" />
 
                 <div>
-                  <div className="w-12 h-12 rounded-full border border-[#C1A0AC]/40 bg-[#16131F] flex items-center justify-center mb-4 text-[#C1A0AC] group-hover:text-[#F0D9E4] group-hover:border-[#F0D9E4] transition-all duration-300 group-hover:scale-110">
-                    <SkeletonKeyIcon size={26} />
+                  {/* Key emblem with soft glow halo & subtle rotation on hover */}
+                  <div className="relative mb-4 inline-block">
+                    {/* Atmospheric soft light bloom behind the key */}
+                    <div className="absolute inset-0 rounded-full bg-[#F0D9E4] opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-500" />
+
+                    <div className="relative w-12 h-12 rounded-full border border-[#C1A0AC]/40 bg-[#16131F] flex items-center justify-center text-[#C1A0AC] group-hover:text-[#F0D9E4] group-hover:border-[#F0D9E4] transition-all duration-500 group-hover:shadow-[0_0_24px_rgba(240,217,228,0.7),inset_0_0_12px_rgba(193,160,172,0.4)] group-hover:-rotate-12 group-hover:scale-110">
+                      <SkeletonKeyIcon
+                        size={26}
+                        className="transition-transform duration-500 group-hover:rotate-6 drop-shadow-[0_0_2px_transparent] group-hover:drop-shadow-[0_0_8px_rgba(240,217,228,0.85)]"
+                      />
+                    </div>
                   </div>
 
                   <h3 className="font-playfair text-base font-semibold text-[#F0D9E4] mb-1.5 group-hover:text-white transition-colors">
@@ -138,10 +151,15 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
                   </p>
                 </div>
 
+                {/* Portal marker with subtle vibration & color shift */}
                 <div className="pt-3 border-t border-[#9A8B91]/20 flex items-center justify-between text-[11px] text-[#D1C5CC]/80">
                   <span className="font-mono tracking-tight">{item.metal}</span>
-                  <span className="text-[#C1A0AC] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 font-serif">
-                    Mở Cổng ✦
+                  <span className="text-[#C1A0AC] group-hover:text-[#F0D9E4] transition-colors inline-flex items-center gap-1.5 font-serif">
+                    <PortalGatewayIcon
+                      size={13}
+                      className="group-hover:hover-portal-resonate group-hover:drop-shadow-[0_0_6px_rgba(240,217,228,0.7)] transition-all"
+                    />
+                    <span>Mở Cổng ✦</span>
                   </span>
                 </div>
               </div>

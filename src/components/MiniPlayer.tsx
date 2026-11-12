@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Track } from '../utils/realmLogic';
+import { Track, calcAudioProgressPercent, formatAudioTime } from '../utils/realmLogic';
 import { Play, Pause, SkipForward, Disc3, Volume2, VolumeX, Maximize2 } from 'lucide-react';
 
 interface MiniPlayerProps {
@@ -10,6 +10,8 @@ interface MiniPlayerProps {
   onOpenMusicRoom: () => void;
   volume: number;
   onChangeVolume: (val: number) => void;
+  currentTime?: number;
+  duration?: number;
 }
 
 export const MiniPlayer: React.FC<MiniPlayerProps> = ({
@@ -20,11 +22,21 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   onOpenMusicRoom,
   volume,
   onChangeVolume,
+  currentTime = 0,
+  duration = 200,
 }) => {
   const [showVolumePopup, setShowVolumePopup] = useState(false);
+  const progressPercent = calcAudioProgressPercent(currentTime, duration);
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all">
+    <div className="fixed bottom-4 right-4 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all overflow-hidden group/mini">
+      {/* Micro Progress Bar across bottom */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#16131F]/60">
+        <div
+          className="h-full bg-gradient-to-r from-[#9A8B91] via-[#C1A0AC] to-[#F0D9E4] transition-all duration-200"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
       <div className="flex items-center justify-between gap-3">
         {/* Disc Icon / Spin */}
         <button
@@ -49,9 +61,11 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           <h5 className="font-serif text-xs font-semibold text-[#F0D9E4] truncate">
             {track.title}
           </h5>
-          <p className="text-[11px] text-[#9A8B91] font-lora italic truncate">
-            {track.artist}
-          </p>
+          <div className="flex items-center gap-1.5 text-[10px] text-[#9A8B91] font-mono">
+            <span className="font-lora italic truncate max-w-[90px]">{track.artist}</span>
+            <span>·</span>
+            <span>{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</span>
+          </div>
         </div>
 
         {/* Quick Audio Controls */}

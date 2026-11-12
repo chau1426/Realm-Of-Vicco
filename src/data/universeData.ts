@@ -18,11 +18,17 @@ export const UNIVERSES_DATA: UniverseProfile[] = [
     ],
     imageUrl:
       'https://scontent.fhan7-1.fna.fbcdn.net/v/t39.30808-6/875247694_122094585669539906_3699944925643465949_n.jpg?stp=dst-jpg_tt6&cstp=mx2000x2000&ctp=s2000x2000&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=0yPGbat_E4cQ7kNvwEKtXMV&_nc_oc=AdoEgaqVhbYqIXBjRPIk1V-Jm6UnZZLfxirVoo9ULnSfG58RlxRIqrPyukW7LAcXRlc&_nc_zt=23&_nc_ht=scontent.fhan7-1.fna&_nc_gid=75EKH-fyonjm2CY-tbTysQ&_nc_ss=7b2a8&oh=00_AQTM7aay0AsJZGnQyTeDWoAoPmup2or0JEI7db6bCBRwIQ&oe=6AF79A15',
-    description: `Bước chân qua cỗ xe tang hắc mã huyền bí, bạn mở mắt tại sảnh vòm cổ kính của Học Viện Phép Thuật Night Ravens. Tại nơi giao thoa của những linh hồn phản diện cổ tích, ma thuật không đơn thuần là ánh sáng mà là tham vọng, sự kiêu hãnh và bóng tối ẩn tàng bên trong mỗi phù thủy trẻ tuổi.
+    description: `“Hỡi ân nhân đáng kính của ta
+Đóa hoa của cái ác kiêu sa và tuyệt mỹ
+Kẻ công bằng nhất thế gian
+Gương kia ngự ở trên tường, xin hãy rủ lòng soi tỏ
+Dung mạo của kẻ mà ta luôn kiếm tìm…”
 
-Tại Night Ravens College, mỗi ký túc xá là một lãnh địa riêng biệt mang âm hưởng từ những truyền thuyết cổ xưa — từ Heartslabyul với những luật lệ thép hà khắc của Nữ Hoàng Trái Tim, Savanaclaw hoang dã kiêu dũng, Octavinelle sâu thẳm đầy mưu lược dưới lòng đại dương, Scarabia rực rỡ như màn đêm nghìn lẻ một đêm, Pomefiore kiêu kỳ tuyệt mỹ, Ignihyde khép kín lập dị công nghệ, cho tới Diasomnia vương giả bóng tối.
+Hãy tưởng tượng vào một ngày đẹp trời nọ, bạn xuyên không vào thế giới nơi mọi thứ gợi bạn nhớ về những bộ phim của Disney. Ở thế giới ấy, nhiều chủng tộc cùng tồn tại, ma thuật và công nghệ thì phát triển song song với nhau. Bạn sẽ được nhập học tại 1 trong 2 ngôi trường phép thuật danh giá nhất, bao quanh bởi những chàng trai mạnh mẽ, tham vọng và tài năng.
 
-Bạn là người sở hữu linh hồn không ma thuật nhưng mang trong mình sự thấu cảm đặc biệt và năng lực định hình lại vận mệnh của những kẻ sắp Overblot. Dù bạn là ai, giới tính nào, thân phận nào, cánh cổng gương cổ của học viện đã mở ra chào đón bạn. Hãy cẩn trọng trước những nụ cười sắc lẹm và những giao kèo ma thuật nơi góc tối hành lang.`,
+Nhưng đời không phải lúc nào cũng màu hồng. Bạn tới thế giới này một mình, không quen ai, không giấy tờ tùy thân. Tất cả những gì bạn có là kí ức từ thế giới cũ và bộ lễ phục lạ lẫm trên người. Sự tồn tại của bạn bỗng dưng trở thành nghịch lý kì quặc nhất từng tồn tại trong lịch sử hàng trăm năm của trường. Nơi này dường như có quá nhiều góc khuất, học sinh trong trường cũng chẳng phải những chàng trai tốt bụng tới mức sẵn sàng giúp đỡ bạn gì cho cam. Lão hiệu trưởng thì luôn mồm nói rằng đang tìm cách đưa bạn về nhà nhưng sự thật thì hẳn là bạn sẽ mắc kẹt ở thế giới kì lạ này 1 thời gian rất dài đấy.
+
+Chào mừng tới Twisted Wonderland.`,
     themeSongUrl: 'https://youtu.be/YGo0iMDDCJc?si=gEEjzV32MoYOOaVb',
     youtubeId: 'YGo0iMDDCJc',
     teleportUrl:
@@ -93,22 +99,22 @@ The flash is on and all eyes are on you, gorgeous. Chứng minh cho họ thấy 
 ];
 
 export const TRACKS_DATA: Track[] = [
-  { id: '1', title: 'Cool With You', artist: 'NEWJEANS', youtubeUrl: 'https://youtu.be/kKsivrgoyDw', youtubeId: 'kKsivrgoyDw', moodTag: 'Lullaby' },
-  { id: '2', title: 'Flowers', artist: 'aespa', youtubeUrl: 'https://youtu.be/EO7s8AzviQI', youtubeId: 'EO7s8AzviQI', moodTag: 'Lullaby' },
-  { id: '3', title: 'Hawwah', artist: 'dodree', youtubeUrl: 'https://youtu.be/LMguxAEBfVI', youtubeId: 'LMguxAEBfVI', moodTag: 'Abyssal' },
-  { id: '4', title: 'Fox Rain', artist: 'Lee Sun Hee', youtubeUrl: 'https://youtu.be/ka97-Vok3RY', youtubeId: 'ka97-Vok3RY', moodTag: 'Ethereal' },
-  { id: '5', title: 'Imaginary Friend', artist: 'ITZY', youtubeUrl: 'https://youtu.be/X0Tza9ND2Bw', youtubeId: 'X0Tza9ND2Bw', moodTag: 'Celestial' },
-  { id: '6', title: 'Starry Night', artist: 'MAMAMOO', youtubeUrl: 'https://youtu.be/8-ZTwBMuR_M', youtubeId: '8-ZTwBMuR_M', moodTag: 'Lullaby' },
-  { id: '7', title: 'Dopamine', artist: 'GISELLE Solo', youtubeUrl: 'https://youtu.be/hz4kvS7_iR8', youtubeId: 'hz4kvS7_iR8', moodTag: 'Abyssal' },
-  { id: '8', title: 'The Chase', artist: 'Hearts2Hearts', youtubeUrl: 'https://youtu.be/kxUA2wwYiME', youtubeId: 'kxUA2wwYiME', moodTag: 'Celestial' },
-  { id: '9', title: 'Lucid Dream', artist: 'aespa', youtubeUrl: 'https://youtu.be/5DhAts7WcPk', youtubeId: '5DhAts7WcPk', moodTag: 'Lullaby' },
-  { id: '10', title: 'Accendio', artist: 'IVE', youtubeUrl: 'https://youtu.be/QFNOMOk6cZQ', youtubeId: 'QFNOMOk6cZQ', moodTag: 'Abyssal' },
-  { id: '11', title: 'Hope Not', artist: 'BLACKPINK', youtubeUrl: 'https://youtu.be/l6zMnMMzsss', youtubeId: 'l6zMnMMzsss', moodTag: 'Ethereal' },
-  { id: '12', title: 'Anywhere But Home', artist: 'SEULGI', youtubeUrl: 'https://youtu.be/2hVimOZHbOI', youtubeId: '2hVimOZHbOI', moodTag: 'Celestial' },
-  { id: '13', title: 'Ditto', artist: 'NEWJEANS', youtubeUrl: 'https://youtu.be/sBvD1OhIIsw', youtubeId: 'sBvD1OhIIsw', moodTag: 'Lullaby' },
-  { id: '14', title: "'Till We Meet Again", artist: 'aespa', youtubeUrl: 'https://youtu.be/QeTNjrmsUwc', youtubeId: 'QeTNjrmsUwc', moodTag: 'Ethereal' },
-  { id: '15', title: 'Hann (Alone In Winter)', artist: '(G)I-dle', youtubeUrl: 'https://youtu.be/HwC58-_VIpo', youtubeId: 'HwC58-_VIpo', moodTag: 'Abyssal' },
-  { id: '16', title: 'Bird Of A Feather', artist: 'BILLIE EILISH', youtubeUrl: 'https://youtu.be/d5gf9dXbPi0', youtubeId: 'd5gf9dXbPi0', moodTag: 'Lullaby' },
+  { id: '1', title: 'Cool With You', artist: 'NEWJEANS', youtubeUrl: 'https://youtu.be/kKsivrgoyDw', youtubeId: 'kKsivrgoyDw', moodTag: 'Lullaby', defaultDuration: 178 },
+  { id: '2', title: 'Flowers', artist: 'aespa', youtubeUrl: 'https://youtu.be/EO7s8AzviQI', youtubeId: 'EO7s8AzviQI', moodTag: 'Lullaby', defaultDuration: 196 },
+  { id: '3', title: 'Hawwah', artist: 'dodree', youtubeUrl: 'https://youtu.be/LMguxAEBfVI', youtubeId: 'LMguxAEBfVI', moodTag: 'Abyssal', defaultDuration: 215 },
+  { id: '4', title: 'Fox Rain', artist: 'Lee Sun Hee', youtubeUrl: 'https://youtu.be/ka97-Vok3RY', youtubeId: 'ka97-Vok3RY', moodTag: 'Ethereal', defaultDuration: 243 },
+  { id: '5', title: 'Imaginary Friend', artist: 'ITZY', youtubeUrl: 'https://youtu.be/X0Tza9ND2Bw', youtubeId: 'X0Tza9ND2Bw', moodTag: 'Celestial', defaultDuration: 206 },
+  { id: '6', title: 'Starry Night', artist: 'MAMAMOO', youtubeUrl: 'https://youtu.be/8-ZTwBMuR_M', youtubeId: '8-ZTwBMuR_M', moodTag: 'Lullaby', defaultDuration: 211 },
+  { id: '7', title: 'Dopamine', artist: 'GISELLE Solo', youtubeUrl: 'https://youtu.be/hz4kvS7_iR8', youtubeId: 'hz4kvS7_iR8', moodTag: 'Abyssal', defaultDuration: 194 },
+  { id: '8', title: 'The Chase', artist: 'Hearts2Hearts', youtubeUrl: 'https://youtu.be/kxUA2wwYiME', youtubeId: 'kxUA2wwYiME', moodTag: 'Celestial', defaultDuration: 205 },
+  { id: '9', title: 'Lucid Dream', artist: 'aespa', youtubeUrl: 'https://youtu.be/5DhAts7WcPk', youtubeId: '5DhAts7WcPk', moodTag: 'Lullaby', defaultDuration: 210 },
+  { id: '10', title: 'Accendio', artist: 'IVE', youtubeUrl: 'https://youtu.be/QFNOMOk6cZQ', youtubeId: 'QFNOMOk6cZQ', moodTag: 'Abyssal', defaultDuration: 192 },
+  { id: '11', title: 'Hope Not', artist: 'BLACKPINK', youtubeUrl: 'https://youtu.be/l6zMnMMzsss', youtubeId: 'l6zMnMMzsss', moodTag: 'Ethereal', defaultDuration: 191 },
+  { id: '12', title: 'Anywhere But Home', artist: 'SEULGI', youtubeUrl: 'https://youtu.be/2hVimOZHbOI', youtubeId: '2hVimOZHbOI', moodTag: 'Celestial', defaultDuration: 201 },
+  { id: '13', title: 'Ditto', artist: 'NEWJEANS', youtubeUrl: 'https://youtu.be/sBvD1OhIIsw', youtubeId: 'sBvD1OhIIsw', moodTag: 'Lullaby', defaultDuration: 186 },
+  { id: '14', title: "'Till We Meet Again", artist: 'aespa', youtubeUrl: 'https://youtu.be/QeTNjrmsUwc', youtubeId: 'QeTNjrmsUwc', moodTag: 'Ethereal', defaultDuration: 218 },
+  { id: '15', title: 'Hann (Alone In Winter)', artist: '(G)I-dle', youtubeUrl: 'https://youtu.be/HwC58-_VIpo', youtubeId: 'HwC58-_VIpo', moodTag: 'Abyssal', defaultDuration: 165 },
+  { id: '16', title: 'Bird Of A Feather', artist: 'BILLIE EILISH', youtubeUrl: 'https://youtu.be/d5gf9dXbPi0', youtubeId: 'd5gf9dXbPi0', moodTag: 'Lullaby', defaultDuration: 193 },
 ];
 
 export const INITIAL_WHISPERS: VoidWhisper[] = [

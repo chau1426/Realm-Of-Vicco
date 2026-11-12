@@ -6,6 +6,16 @@ import {
   getAdaptiveTrackIndex,
   validateWhisper,
   normalizeSearchString,
+  updateRecentlyVisited,
+  clampVolume,
+  volumeToPercent,
+  buildYouTubeCommandPayload,
+  getVolumePresetLabel,
+  formatAudioTime,
+  calcAudioProgressPercent,
+  isYouTubeEndedEvent,
+  extractPlaybackInfo,
+  decideAutoAdvanceAction,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -108,3 +118,135 @@ test('validateWhisper rejects empty input and accepts well-formed whisper', () =
   assert.equal(validRes.whisper.author, 'Tiểu thư');
   assert.equal(validRes.whisper.universe, 'Gutheford');
 });
+
+test('updateRecentlyVisited maintains last 5 unique opened universes', () => {
+  let recents: string[] = [];
+  recents = updateRecentlyVisited(recents, 'u1');
+  assert.deepEqual(recents, ['u1']);
+
+  recents = updateRecentlyVisited(recents, 'u2');
+  recents = updateRecentlyVisited(recents, 'u3');
+  recents = updateRecentlyVisited(recents, 'u4');
+  recents = updateRecentlyVisited(recents, 'u5');
+  assert.deepEqual(recents, ['u5', 'u4', 'u3', 'u2', 'u1']);
+
+  // Opening an existing one brings it to front
+  recents = updateRecentlyVisited(recents, 'u2');
+  assert.deepEqual(recents, ['u2', 'u5', 'u4', 'u3', 'u1']);
+
+  // Adding 6th pushes oldest out
+  recents = updateRecentlyVisited(recents, 'u6');
+  assert.deepEqual(recents, ['u6', 'u2', 'u5', 'u4', 'u3']);
+  assert.equal(recents.length, 5);
+});
+
+test('clampVolume and volumeToPercent sanitize and convert volume accurately', () => {
+  assert.equal(clampVolume(0.7), 0.7);
+  assert.equal(clampVolume(-0.5), 0);
+  assert.equal(clampVolume(1.8), 1);
+  assert.equal(clampVolume(0.456), 0.46);
+
+  assert.equal(volumeToPercent(0), 0);
+  assert.equal(volumeToPercent(0.3), 30);
+  assert.equal(volumeToPercent(0.7), 70);
+  assert.equal(volumeToPercent(1), 100);
+});
+
+test('buildYouTubeCommandPayload constructs valid JSON-RPC for YouTube player iframe', () => {
+  const setVolPayload = JSON.parse(buildYouTubeCommandPayload('setVolume', [75]));
+  assert.deepEqual(setVolPayload, {
+    event: 'command',
+    func: 'setVolume',
+    args: [75],
+  });
+
+  const mutePayload = JSON.parse(buildYouTubeCommandPayload('mute'));
+  assert.deepEqual(mutePayload, {
+    event: 'command',
+    func: 'mute',
+    args: [],
+  });
+});
+
+test('getVolumePresetLabel returns appropriate descriptive label for volume ranges', () => {
+  assert.equal(getVolumePresetLabel(0), 'Tắt tiếng');
+  assert.equal(getVolumePresetLabel(0.2), 'Giai điệu êm dịu');
+  assert.equal(getVolumePresetLabel(0.7), 'Chuẩn mực thính phòng');
+  assert.equal(getVolumePresetLabel(1.0), 'Âm lượng cực đại');
+});
+
+test('formatAudioTime formats seconds into mm:ss accurately', () => {
+  assert.equal(formatAudioTime(0), '00:00');
+  assert.equal(formatAudioTime(75), '01:15');
+  assert.equal(formatAudioTime(195.4), '03:15');
+  assert.equal(formatAudioTime(243), '04:03');
+  assert.equal(formatAudioTime(-5), '00:00');
+  assert.equal(formatAudioTime(NaN), '00:00');
+});
+
+test('calcAudioProgressPercent calculates accurate clamped percentage', () => {
+  assert.equal(calcAudioProgressPercent(0, 200), 0);
+  assert.equal(calcAudioProgressPercent(50, 200), 25);
+  assert.equal(calcAudioProgressPercent(100, 200), 50);
+  assert.equal(calcAudioProgressPercent(200, 200), 100);
+  assert.equal(calcAudioProgressPercent(250, 200), 100); // clamped
+  assert.equal(calcAudioProgressPercent(10, 0), 0); // divide by zero guard
+});
+
+test('isYouTubeEndedEvent detects only true ended events without false positives', () => {
+  // onStateChange with info === 0 (ENDED)
+  assert.equal(isYouTubeEndedEvent({ event: 'onStateChange', info: 0 }), true);
+
+  // infoDelivery with playerState === 0 (ENDED)
+  assert.equal(
+    isYouTubeEndedEvent({ event: 'infoDelivery', info: { playerState: 0 } }),
+    true
+  );
+
+  // Playing, paused, buffering should NOT be ended
+  assert.equal(isYouTubeEndedEvent({ event: 'onStateChange', info: 1 }), false); // PLAYING
+  assert.equal(isYouTubeEndedEvent({ event: 'onStateChange', info: 2 }), false); // PAUSED
+  assert.equal(isYouTubeEndedEvent({ event: 'onStateChange', info: 3 }), false); // BUFFERING
+  assert.equal(
+    isYouTubeEndedEvent({ event: 'infoDelivery', info: { playerState: 1, currentTime: 25 } }),
+    false
+  );
+
+  // Non-player or random events
+  assert.equal(isYouTubeEndedEvent(null), false);
+  assert.equal(isYouTubeEndedEvent(undefined), false);
+  assert.equal(isYouTubeEndedEvent({ event: 'initialDelivery' }), false);
+});
+
+test('extractPlaybackInfo parses time, duration, and state safely', () => {
+  const parsed = extractPlaybackInfo({
+    event: 'infoDelivery',
+    info: {
+      currentTime: 45.5,
+      duration: 210,
+      playerState: 1,
+    },
+  });
+  assert.ok(parsed);
+  assert.equal(parsed?.currentTime, 45.5);
+  assert.equal(parsed?.duration, 210);
+  assert.equal(parsed?.playerState, 1);
+
+  const stateOnly = extractPlaybackInfo({
+    event: 'onStateChange',
+    info: 2,
+  });
+  assert.equal(stateOnly?.playerState, 2);
+
+  assert.equal(extractPlaybackInfo('invalid'), null);
+});
+
+test('decideAutoAdvanceAction chooses correct playback continuation', () => {
+  assert.equal(decideAutoAdvanceAction(true, false), 'loop');
+  assert.equal(decideAutoAdvanceAction(true, true), 'loop'); // looping takes precedence
+  assert.equal(decideAutoAdvanceAction(false, true), 'next');
+  assert.equal(decideAutoAdvanceAction(false, false), 'stop');
+});
+
+
+

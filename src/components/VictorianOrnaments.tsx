@@ -136,3 +136,120 @@ export const WaxSealIcon: React.FC<{ className?: string; size?: number; color?: 
     <path d="M16 10 V 22 M10 16 H 22 M12 12 L 20 20 M20 12 L 12 20" stroke={color} strokeWidth="1.2" strokeLinecap="round" />
   </svg>
 );
+
+/**
+ * Gothic Victorian Portal Gateway Icon (Biểu Tượng Cánh Cổng)
+ * Resonant shudder & color shift on hover
+ */
+export const PortalGatewayIcon: React.FC<{
+  className?: string;
+  size?: number;
+  color?: string;
+}> = ({ className = '', size = 24, color = 'currentColor' }) => (
+  <svg
+    viewBox="0 0 32 32"
+    width={size}
+    height={size}
+    className={`inline-block select-none transition-all duration-300 ${className}`}
+    fill="none"
+    stroke={color}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {/* Outer gothic pointed arch gate */}
+    <path
+      d="M6 30 V 16 C 6 8, 11 3, 16 2 C 21 3, 26 8, 26 16 V 30"
+      strokeWidth="1.8"
+    />
+    {/* Inner decorative arch */}
+    <path
+      d="M10 30 V 17 C 10 11, 13 8, 16 7 C 19 8, 22 11, 22 17 V 30"
+      strokeWidth="1.2"
+      strokeOpacity="0.7"
+    />
+    {/* Threshold step */}
+    <path d="M4 30 H 28" strokeWidth="2" />
+    {/* Central portal vortex / diamond nexus */}
+    <circle cx="16" cy="18" r="3.5" strokeWidth="1.4" strokeOpacity="0.9" />
+    <circle cx="16" cy="18" r="1.2" fill={color} />
+    {/* Mystical astral ray accents */}
+    <path d="M16 11 V 13" strokeWidth="1.2" />
+    <path d="M16 23 V 25" strokeWidth="1.2" />
+    <path d="M11 18 H 13" strokeWidth="1.2" />
+    <path d="M19 18 H 21" strokeWidth="1.2" />
+    {/* Arch keystone flourish */}
+    <circle cx="16" cy="2" r="1.5" fill={color} />
+  </svg>
+);
+
+/**
+ * Mysterious Antique Victorian Lock & Keyhole (Ổ Khóa Bí Ẩn)
+ * Emits ethereal mist aura & subtle concentric water-like ripple waves on hover
+ */
+export const MysteriousAntiqueLock: React.FC<{
+  className?: string;
+  size?: number;
+  isLocked?: boolean;
+}> = ({ className = '', size = 56, isLocked = true }) => {
+  return (
+    <div className={`relative inline-flex items-center justify-center group/lock ${className}`}>
+      {/* 1. Ethereal Mist Aura (Phát ra ánh sáng mờ ảo khi hover) */}
+      <div className="absolute inset-[-14px] rounded-full pointer-events-none transition-all duration-700 opacity-20 group-hover/lock:opacity-100 animate-lock-mist bg-[radial-gradient(circle_at_center,rgba(240,217,228,0.35)_0%,rgba(193,160,172,0.2)_40%,rgba(22,19,31,0)_75%)] blur-md" />
+
+      {/* 2. Concentric Ripple Rings (Gợn sóng nhỏ lan tỏa khi hover) */}
+      <div className="absolute inset-[-18px] rounded-full pointer-events-none border border-[#F0D9E4]/40 opacity-0 group-hover/lock:opacity-80 animate-ripple-1" />
+      <div className="absolute inset-[-28px] rounded-full pointer-events-none border border-[#C1A0AC]/30 opacity-0 group-hover/lock:opacity-60 animate-ripple-2" />
+      <div className="absolute inset-[-38px] rounded-full pointer-events-none border border-[#9A8B91]/20 opacity-0 group-hover/lock:opacity-40 animate-ripple-3" />
+
+      {/* 3. Antique Heavy Iron Victorian Padlock & Keyhole Escutcheon */}
+      <svg
+        viewBox="0 0 64 64"
+        width={size}
+        height={size}
+        className="relative z-10 transition-transform duration-500 group-hover/lock:scale-105 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] group-hover/lock:drop-shadow-[0_0_18px_rgba(240,217,228,0.6)]"
+        fill="none"
+      >
+        {/* Shackle (Càng khóa vòm uốn cong) */}
+        <path
+          d="M22 28 V 17 C 22 10.5, 26 6, 32 6 C 38 6, 42 10.5, 42 17 V 28"
+          stroke="#C1A0AC"
+          strokeWidth="4"
+          strokeLinecap="round"
+          className="transition-colors duration-300 group-hover/lock:stroke-[#F0D9E4]"
+        />
+        {/* Shackle inner groove */}
+        <path
+          d="M26 28 V 18 C 26 13, 28 10, 32 10 C 36 10, 38 13, 38 18 V 28"
+          stroke="#16131F"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.8"
+        />
+
+        {/* Padlock Body (Thân ổ khóa chạm trổ hoa văn Victorian) */}
+        <path
+          d="M16 26 H 48 C 50.2 26, 52 27.8, 52 30 V 52 C 52 56, 48 59, 44 59 H 20 C 16 59, 12 56, 12 52 V 30 C 12 27.8, 13.8 26, 16 26 Z"
+          fill="#1c1827"
+          stroke="#C1A0AC"
+          strokeWidth="2"
+          className="transition-colors duration-300 group-hover/lock:stroke-[#F0D9E4]"
+        />
+
+        {/* Ornamental bevels & rivets */}
+        <rect x="16" y="30" width="32" height="25" rx="3" stroke="#9A8B91" strokeWidth="1" opacity="0.4" />
+        <circle cx="17" cy="31" r="1.5" fill="#C1A0AC" opacity="0.6" />
+        <circle cx="47" cy="31" r="1.5" fill="#C1A0AC" opacity="0.6" />
+        <circle cx="17" cy="53" r="1.5" fill="#C1A0AC" opacity="0.6" />
+        <circle cx="47" cy="53" r="1.5" fill="#C1A0AC" opacity="0.6" />
+
+        {/* Deep Gothic Keyhole (Lỗ khóa cổ xưa phát ra ánh sáng mờ) */}
+        <g className="transition-all duration-300 group-hover/lock:filter group-hover/lock:drop-shadow-[0_0_8px_rgba(240,217,228,0.9)]">
+          <circle cx="32" cy="40" r="5" fill="#16131F" stroke="#C1A0AC" strokeWidth="1.2" className="group-hover/lock:stroke-[#F0D9E4]" />
+          <path d="M30 42 L 29 48 H 35 L 34 42 Z" fill="#16131F" stroke="#C1A0AC" strokeWidth="1.2" className="group-hover/lock:stroke-[#F0D9E4]" />
+          {/* Inner mystical pupil inside keyhole */}
+          <circle cx="32" cy="40" r="2" fill="#F0D9E4" className="opacity-40 group-hover/lock:opacity-90 transition-opacity" />
+        </g>
+      </svg>
+    </div>
+  );
+};

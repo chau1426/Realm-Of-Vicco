@@ -27,7 +27,10 @@ class RealmAudioEngine {
   public startVinylCrackle(volume = 0.25) {
     this.initContext();
     if (!this.ctx) return;
-    if (this.isCracklePlaying) return;
+    if (this.isCracklePlaying) {
+      this.setCrackleVolume(volume);
+      return;
+    }
 
     this.crackleVolume = volume;
 
@@ -97,13 +100,147 @@ class RealmAudioEngine {
   public setCrackleVolume(val: number) {
     this.crackleVolume = Math.max(0, Math.min(1, val));
     if (this.crackleGain && this.ctx) {
-      this.crackleGain.gain.setValueAtTime(this.crackleVolume, this.ctx.currentTime);
+      try {
+        this.crackleGain.gain.setValueAtTime(this.crackleVolume, this.ctx.currentTime);
+      } catch {
+        // Safe gain update
+      }
     }
   }
 
   public isCrackleActive() {
     return this.isCracklePlaying;
   }
+
+  /**
+   * Plays a delicate celestial music-box chime when adjusting volume
+   * Providing instant tactile audio feedback.
+   */
+  public playVolumeFeedbackChime(volume: number) {
+    if (volume <= 0) return;
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const now = this.ctx.currentTime;
+      // Soft gothic pentatonic frequency
+      const freq = 440 + volume * 440;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(Math.min(0.06, 0.08 * volume), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch {
+      // safe fallback
+    }
+  }
 }
 
 export const realmAudio = new RealmAudioEngine();
+
+/**
+ * Dispatches an API command to YouTube iframes with enablejsapi=1
+ */
+export function dispatchYouTubeCommand(
+  iframeIdOrElement: string | HTMLIFrameElement | null,
+  command:
+    | 'setVolume'
+    | 'mute'
+    | 'unMute'
+    | 'playVideo'
+    | 'pauseVideo'
+    | 'seekTo'
+    | 'loadVideoById'
+    | 'cueVideoById'
+    | 'stopVideo',
+  args: (number | string | boolean)[] = []
+) {
+  if (typeof window === 'undefined') return;
+
+  const iframe =
+    typeof iframeIdOrElement === 'string'
+      ? (document.getElementById(iframeIdOrElement) as HTMLIFrameElement | null)
+      : iframeIdOrElement;
+
+  if (!iframe || !iframe.contentWindow) return;
+
+  try {
+    const payload = JSON.stringify({
+      event: 'command',
+      func: command,
+      args: args,
+    });
+    iframe.contentWindow.postMessage(payload, '*');
+  } catch {
+    // Cross-origin safe ignore
+  }
+}
+
+/**
+ * Registers with YouTube iframe to receive event messages (infoDelivery, onStateChange)
+ */
+export function dispatchYouTubeListening(iframeIdOrElement: string | HTMLIFrameElement | null) {
+  if (typeof window === 'undefined') return;
+  const iframe =
+    typeof iframeIdOrElement === 'string'
+      ? (document.getElementById(iframeIdOrElement) as HTMLIFrameElement | null)
+      : iframeIdOrElement;
+
+  if (!iframe || !iframe.contentWindow) return;
+
+  try {
+    iframe.contentWindow.postMessage(
+      JSON.stringify({
+        event: 'listening',
+      }),
+      '*'
+    );
+  } catch {
+    // Safe ignore
+  }
+}
+
+/**
+ * Synchronizes volume across all active sound sources:
+ * - YouTube background iframe
+ * - YouTube inline video iframe
+ * - Procedural Vinyl crackle audio
+ */
+export function syncAllAudioVolume(
+  volume: number,
+  crackleVolume = 0.25,
+  withFeedbackChime = false
+) {
+  const clampedVol = Math.max(0, Math.min(1, volume));
+  const volumePercent = Math.max(0, Math.min(100, Math.round(clampedVol * 100)));
+
+  const targetIframeIds = [
+    'hidden-youtube-audio-player',
+    'inline-youtube-audio-player',
+  ];
+
+  targetIframeIds.forEach((id) => {
+    if (volumePercent === 0) {
+      dispatchYouTubeCommand(id, 'mute');
+      dispatchYouTubeCommand(id, 'setVolume', [0]);
+    } else {
+      dispatchYouTubeCommand(id, 'unMute');
+      dispatchYouTubeCommand(id, 'setVolume', [volumePercent]);
+    }
+  });
+
+  // Update vinyl crackle gain immediately
+  if (realmAudio.isCrackleActive()) {
+    realmAudio.setCrackleVolume(crackleVolume * clampedVol);
+  }
+
+  // Play subtle feedback chime if requested
+  if (withFeedbackChime && clampedVol > 0) {
+    realmAudio.playVolumeFeedbackChime(clampedVol);
+  }
+}
+

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { AntiqueKeyhole } from './VictorianOrnaments';
-import { Disc3, Moon, Sparkles, Compass, BookOpen, Menu, X } from 'lucide-react';
+import { AntiqueKeyhole, PortalGatewayIcon } from './VictorianOrnaments';
+import { Disc3, Moon, Sparkles, BookOpen, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   currentSection: 'foyer' | 'multiverse' | 'music' | 'chronicles';
@@ -22,8 +22,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: { id: 'foyer' | 'multiverse' | 'music' | 'chronicles'; label: string; icon: React.ReactNode }[] = [
-    { id: 'foyer', label: 'Tiền Sảnh', icon: <AntiqueKeyhole size={14} className="text-[#C1A0AC]" /> },
-    { id: 'multiverse', label: 'Đa Vũ Trụ', icon: <Compass size={14} className="text-[#C1A0AC]" /> },
+    { id: 'foyer', label: 'Tiền Sảnh', icon: <AntiqueKeyhole size={14} className="text-[#C1A0AC] transition-colors" /> },
+    {
+      id: 'multiverse',
+      label: 'Đa Vũ Trụ',
+      icon: <PortalGatewayIcon size={14} className="text-[#C1A0AC] group-hover:hover-portal-resonate transition-colors" />,
+    },
     { id: 'music', label: 'Phòng Nhạc', icon: <Disc3 size={14} className={`text-[#C1A0AC] ${isPlayingMusic ? 'animate-spin-slow' : ''}`} /> },
     { id: 'chronicles', label: 'Về Địa Vực', icon: <BookOpen size={14} className="text-[#C1A0AC]" /> },
   ];

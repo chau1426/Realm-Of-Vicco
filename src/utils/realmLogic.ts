@@ -19,6 +19,7 @@ export interface Track {
   youtubeUrl: string;
   youtubeId: string;
   moodTag: 'Lullaby' | 'Abyssal' | 'Celestial' | 'Ethereal';
+  defaultDuration?: number;
 }
 
 export interface VoidWhisper {
@@ -182,3 +183,150 @@ export function validateWhisper(
     },
   };
 }
+
+/**
+ * Updates the recently visited list of universes, keeping at most `maxCount` (default 5)
+ * unique universe IDs, with the latest opened at the beginning.
+ */
+export function updateRecentlyVisited(
+  currentRecentIds: string[],
+  newUniverseId: string,
+  maxCount = 5
+): string[] {
+  if (!newUniverseId) return currentRecentIds;
+  const filtered = currentRecentIds.filter((id) => id !== newUniverseId);
+  return [newUniverseId, ...filtered].slice(0, maxCount);
+}
+
+/**
+ * Clamps audio volume strictly between 0 and 1 with 2 decimal precision
+ */
+export function clampVolume(val: number): number {
+  if (isNaN(val)) return 0.7;
+  const clamped = Math.max(0, Math.min(1, val));
+  return Math.round(clamped * 100) / 100;
+}
+
+/**
+ * Converts normalized 0..1 volume to integer percentage 0..100
+ */
+export function volumeToPercent(val: number): number {
+  return Math.max(0, Math.min(100, Math.round(clampVolume(val) * 100)));
+}
+
+/**
+ * Builds standard JSON-RPC command string for YouTube iframe player API postMessage
+ */
+export function buildYouTubeCommandPayload(
+  func: string,
+  args: (number | string | boolean)[] = []
+): string {
+  return JSON.stringify({
+    event: 'command',
+    func,
+    args,
+  });
+}
+
+/**
+ * Returns Victorian atmospheric volume level descriptor
+ */
+export function getVolumePresetLabel(vol: number): string {
+  const percent = volumeToPercent(vol);
+  if (percent === 0) return 'Tắt tiếng';
+  if (percent <= 35) return 'Giai điệu êm dịu';
+  if (percent <= 75) return 'Chuẩn mực thính phòng';
+  return 'Âm lượng cực đại';
+}
+
+/**
+ * Formats seconds into mm:ss string (e.g. 195 -> '03:15')
+ */
+export function formatAudioTime(seconds: number): string {
+  if (isNaN(seconds) || seconds < 0) return '00:00';
+  const totalSec = Math.floor(seconds);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+/**
+ * Calculates percentage of current track progress clamped between 0 and 100
+ */
+export function calcAudioProgressPercent(currentTime: number, duration: number): number {
+  if (isNaN(currentTime) || isNaN(duration) || duration <= 0) return 0;
+  const pct = (currentTime / duration) * 100;
+  return Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
+}
+
+/**
+ * Inspects a postMessage data payload from YouTube IFrame API to determine if the video ended
+ */
+export function isYouTubeEndedEvent(data: unknown): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const msg = data as Record<string, unknown>;
+
+  // Pattern A: standard postMessage event 'onStateChange' with info === 0 (ENDED)
+  if (msg.event === 'onStateChange' && msg.info === 0) {
+    return true;
+  }
+
+  // Pattern B: infoDelivery event with playerState === 0
+  if (msg.event === 'infoDelivery' && msg.info && typeof msg.info === 'object') {
+    const infoObj = msg.info as Record<string, unknown>;
+    if (infoObj.playerState === 0) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Extracts currentTime, duration, and playerState if present in a YouTube API message
+ */
+export function extractPlaybackInfo(data: unknown): {
+  currentTime?: number;
+  duration?: number;
+  playerState?: number;
+} | null {
+  if (!data || typeof data !== 'object') return null;
+  const msg = data as Record<string, unknown>;
+
+  const result: { currentTime?: number; duration?: number; playerState?: number } = {};
+
+  if (msg.event === 'onStateChange' && typeof msg.info === 'number') {
+    result.playerState = msg.info;
+    return result;
+  }
+
+  if (msg.event === 'infoDelivery' && msg.info && typeof msg.info === 'object') {
+    const info = msg.info as Record<string, unknown>;
+    if (typeof info.currentTime === 'number') {
+      result.currentTime = info.currentTime;
+    }
+    if (typeof info.duration === 'number' && info.duration > 0) {
+      result.duration = info.duration;
+    }
+    if (typeof info.playerState === 'number') {
+      result.playerState = info.playerState;
+    }
+    return Object.keys(result).length > 0 ? result : null;
+  }
+
+  return null;
+}
+
+/**
+ * Decides playback action when track ends: 'loop' (repeat same), 'next' (advance), or 'stop'
+ */
+export function decideAutoAdvanceAction(
+  isLooping: boolean,
+  isAutoAdvance: boolean
+): 'loop' | 'next' | 'stop' {
+  if (isLooping) return 'loop';
+  if (isAutoAdvance) return 'next';
+  return 'stop';
+}
+
+

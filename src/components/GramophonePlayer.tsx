@@ -1,5 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Track, getNextTrackIndex } from '../utils/realmLogic';
+import React, { useState } from 'react';
+import {
+  Track,
+  getNextTrackIndex,
+  getVolumePresetLabel,
+  formatAudioTime,
+  calcAudioProgressPercent,
+} from '../utils/realmLogic';
 import { VictorianCorner, VictorianDivider } from './VictorianOrnaments';
 import { realmAudio } from '../utils/audioEngine';
 import {
@@ -28,12 +34,22 @@ interface GramophonePlayerProps {
   onSelectTrack: (index: number) => void;
   isShuffle: boolean;
   onToggleShuffle: () => void;
+  isLooping: boolean;
+  onToggleLoop: () => void;
+  isAutoAdvance: boolean;
+  onToggleAutoAdvance: () => void;
   isAdaptiveNav: boolean;
   onToggleAdaptiveNav: () => void;
   isVinylCrackle: boolean;
   onToggleVinylCrackle: () => void;
+  crackleVolume: number;
+  onChangeCrackleVolume: (vol: number) => void;
   volume: number;
   onChangeVolume: (vol: number) => void;
+  currentTime?: number;
+  duration?: number;
+  onSeek?: (seconds: number) => void;
+  currentSection: 'foyer' | 'multiverse' | 'music' | 'chronicles';
 }
 
 export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
@@ -46,19 +62,29 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
   onSelectTrack,
   isShuffle,
   onToggleShuffle,
+  isLooping,
+  onToggleLoop,
+  isAutoAdvance,
+  onToggleAutoAdvance,
   isAdaptiveNav,
   onToggleAdaptiveNav,
   isVinylCrackle,
   onToggleVinylCrackle,
+  crackleVolume,
+  onChangeCrackleVolume,
   volume,
   onChangeVolume,
+  currentTime = 0,
+  duration = 200,
+  onSeek,
+  currentSection,
 }) => {
-  const [isLooping, setIsLooping] = useState(false);
   const [showVideoModal, setShowVideoModal] = useState(false);
   const currentTrack = tracks[currentTrackIndex] || tracks[0];
+  const progressPercent = calcAudioProgressPercent(currentTime, duration);
 
   return (
-    <div id="music-room-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <div id="music-room-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-24">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto mb-12">
         <div className="inline-flex items-center gap-2 px-3 py-1 text-xs uppercase tracking-widest text-[#C1A0AC] border-b border-[#C1A0AC]/30 mb-3">
@@ -187,7 +213,8 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
           {showVideoModal && (
             <div className="relative aspect-video w-full rounded-lg overflow-hidden border border-[#C1A0AC]/40 bg-black">
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?autoplay=${isPlaying ? '1' : '0'}`}
+                id="inline-youtube-audio-player"
+                src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?enablejsapi=1&autoplay=${isPlaying ? '1' : '0'}&playsinline=1`}
                 title={currentTrack.title}
                 className="w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -244,7 +271,7 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
 
             {/* Repeat Button */}
             <button
-              onClick={() => setIsLooping(!isLooping)}
+              onClick={onToggleLoop}
               className={`p-2.5 rounded-full transition-colors cursor-pointer ${
                 isLooping
                   ? 'bg-[#C1A0AC]/30 text-[#F0D9E4] border border-[#C1A0AC]'
@@ -257,71 +284,277 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
             </button>
           </div>
 
-          {/* Volume Slider & Atmospheric Features */}
-          <div className="space-y-4 pt-4 border-t border-[#9A8B91]/25">
-            {/* Volume Control */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => onChangeVolume(volume > 0 ? 0 : 0.7)}
-                className="text-[#9A8B91] hover:text-[#F0D9E4]"
-                aria-label={volume > 0 ? 'Tắt tiếng' : 'Bật tiếng'}
-              >
-                {volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-              </button>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={volume}
-                onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
-                className="w-full accent-[#C1A0AC] bg-[#16131F] h-1.5 rounded-lg cursor-pointer"
-                aria-label="Âm lượng bài hát"
-              />
-              <span className="text-xs font-mono text-[#9A8B91] w-10 text-right">
-                {Math.round(volume * 100)}%
+          {/* Progress Bar & Real Playback Time Display */}
+          <div className="space-y-1.5 pt-2">
+            <div className="flex items-center justify-between text-[11px] font-mono text-[#9A8B91]">
+              <span className="text-[#F0D9E4] font-semibold">
+                {formatAudioTime(currentTime)}
               </span>
+              <span className="font-serif text-[10px] text-[#C1A0AC]">
+                {isLooping
+                  ? '✦ Đang lặp lại bài hát này'
+                  : isAutoAdvance
+                  ? '✦ Tự động chuyển bài khi kết thúc'
+                  : 'Tự chuyển: Tắt'}
+              </span>
+              <span>{formatAudioTime(duration)}</span>
             </div>
 
-            {/* Two Special Atmospheric Toggles requested by user:
-                1. Adaptive Navigation (Tự thích ứng theo vũ trụ)
-                2. Vinyl Crackle (Hiệu ứng đĩa than xước kim cổ xưa) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            {/* Interactive Progress Bar */}
+            <div
+              role="slider"
+              aria-label="Thanh tiến trình bài hát"
+              aria-valuemin={0}
+              aria-valuemax={duration}
+              aria-valuenow={Math.round(currentTime)}
+              tabIndex={0}
+              onClick={(e) => {
+                if (!onSeek || duration <= 0) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+                onSeek(ratio * duration);
+              }}
+              className="relative w-full bg-[#110e19] h-2 rounded-full overflow-hidden border border-[#9A8B91]/30 cursor-pointer group/bar hover:h-2.5 transition-all shadow-inner"
+              title="Nhấp để chuyển đoạn giai điệu"
+            >
+              <div
+                className="bg-gradient-to-r from-[#9A8B91] via-[#C1A0AC] to-[#F0D9E4] h-full transition-all duration-150 relative"
+                style={{ width: `${progressPercent}%` }}
+              >
+                <div className="absolute right-0 top-0 bottom-0 w-1 bg-white/70 shadow-[0_0_6px_#F0D9E4]" />
+              </div>
+            </div>
+          </div>
+
+          {/* Dedicated Section: TÍNH NĂNG ÂM THANH ĐẶC BIỆT */}
+          <div className="space-y-4 pt-5 border-t border-[#C1A0AC]/25">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles size={15} className="text-[#C1A0AC]" />
+                <h4 className="font-playfair text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F0D9E4]">
+                  Tính Năng Âm Thanh Đặc Biệt
+                </h4>
+              </div>
+              <button
+                onClick={onNextTrack}
+                className="text-[11px] px-2.5 py-1 rounded border border-[#C1A0AC]/40 text-[#C1A0AC] hover:text-[#F0D9E4] hover:border-[#F0D9E4] transition-colors font-serif cursor-pointer"
+                title="Kiểm tra chuyển sang bài kế tiếp ngay lập tức"
+              >
+                Thử Chuyển Bài Tự Động ❯
+              </button>
+            </div>
+
+            {/* 1. Tự Động Chuyển Bài & Chế Độ Trộn/Lặp */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Auto Advance Toggle */}
+              <button
+                onClick={onToggleAutoAdvance}
+                className={`p-3 rounded-lg border text-xs text-left transition-all flex items-start gap-2.5 cursor-pointer ${
+                  isAutoAdvance
+                    ? 'border-[#C1A0AC] bg-[#C1A0AC]/20 text-[#F0D9E4]'
+                    : 'border-[#9A8B91]/30 bg-[#16131F]/50 text-[#9A8B91] hover:text-[#D1C5CC]'
+                }`}
+                title="Tự động chuyển sang bài tiếp theo khi kết thúc bản nhạc trước đó"
+              >
+                <Disc3 size={16} className={`mt-0.5 shrink-0 ${isAutoAdvance ? 'text-[#C1A0AC] animate-spin-slow' : ''}`} />
+                <div>
+                  <div className="font-serif font-semibold flex items-center gap-2">
+                    <span>Tự Động Chuyển Bài</span>
+                    <span className="text-[10px] px-1.5 py-0.2 rounded font-mono border border-current">
+                      {isAutoAdvance ? 'BẬT' : 'TẮT'}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-lora opacity-80 mt-0.5">
+                    Tự chuyển tiếp bài khi kết thúc bản nhạc
+                  </div>
+                </div>
+              </button>
+
+              {/* Shuffle & Repeat Status Control */}
+              <div className="p-3 rounded-lg border border-[#9A8B91]/30 bg-[#16131F]/50 flex items-center justify-between text-xs">
+                <div>
+                  <div className="font-serif font-semibold text-[#D1C5CC]">Trộn & Lặp Lại</div>
+                  <div className="text-[11px] font-lora text-[#9A8B91] mt-0.5">
+                    {isShuffle ? 'Trộn ngẫu nhiên' : 'Thứ tự lưu trữ'} · {isLooping ? 'Lặp bài này' : 'Toàn playlist'}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={onToggleShuffle}
+                    className={`p-2 rounded-md transition-colors cursor-pointer ${
+                      isShuffle ? 'bg-[#C1A0AC]/30 text-[#F0D9E4]' : 'text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                    title="Trộn bài ngẫu nhiên"
+                  >
+                    <Shuffle size={14} />
+                  </button>
+                  <button
+                    onClick={onToggleLoop}
+                    className={`p-2 rounded-md transition-colors cursor-pointer ${
+                      isLooping ? 'bg-[#C1A0AC]/30 text-[#F0D9E4]' : 'text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                    title="Lặp lại bài hát hiện tại"
+                  >
+                    <Repeat size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. Thanh Trượt Điều Chỉnh Âm Lượng */}
+            <div className="p-3.5 rounded-lg border border-[#9A8B91]/30 bg-[#16131F]/50">
+              <div className="flex items-center justify-between text-xs font-serif text-[#D1C5CC] mb-2.5">
+                <span className="flex items-center gap-2">
+                  <Volume2 size={15} className="text-[#C1A0AC]" />
+                  <span className="font-semibold">Thanh Trượt Điều Chỉnh Âm Lượng</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-lora italic text-[#C1A0AC] hidden sm:inline">
+                    {getVolumePresetLabel(volume)}
+                  </span>
+                  <span className="font-mono text-xs text-[#F0D9E4] px-1.5 py-0.5 rounded bg-[#110e19] border border-[#C1A0AC]/30 min-w-10 text-center">
+                    {Math.round(volume * 100)}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => onChangeVolume(volume > 0 ? 0 : 0.7)}
+                  className="p-1 text-[#9A8B91] hover:text-[#F0D9E4] transition-colors cursor-pointer"
+                  aria-label={volume > 0 ? 'Tắt tiếng' : 'Bật tiếng'}
+                  title={volume > 0 ? 'Tắt tiếng' : 'Khôi phục âm lượng'}
+                >
+                  {volume === 0 ? <VolumeX size={17} className="text-[#9A8B91]" /> : <Volume2 size={17} className="text-[#C1A0AC]" />}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={(e) => onChangeVolume(parseFloat(e.target.value))}
+                  className="w-full accent-[#C1A0AC] bg-[#110e19] h-2 rounded-lg cursor-pointer"
+                  aria-label="Thanh trượt điều chỉnh âm lượng"
+                />
+              </div>
+
+              {/* Quick Preset Buttons */}
+              <div className="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-[#9A8B91]/15 text-[10px] font-serif">
+                <span className="text-[#9A8B91]">Mức đặt nhanh:</span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => onChangeVolume(0)}
+                    className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                      volume === 0
+                        ? 'border-[#C1A0AC] bg-[#C1A0AC]/25 text-[#F0D9E4]'
+                        : 'border-[#9A8B91]/30 text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                  >
+                    0% (Tắt)
+                  </button>
+                  <button
+                    onClick={() => onChangeVolume(0.3)}
+                    className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                      Math.abs(volume - 0.3) < 0.05
+                        ? 'border-[#C1A0AC] bg-[#C1A0AC]/25 text-[#F0D9E4]'
+                        : 'border-[#9A8B91]/30 text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                  >
+                    30% (Êm)
+                  </button>
+                  <button
+                    onClick={() => onChangeVolume(0.7)}
+                    className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                      Math.abs(volume - 0.7) < 0.05
+                        ? 'border-[#C1A0AC] bg-[#C1A0AC]/25 text-[#F0D9E4]'
+                        : 'border-[#9A8B91]/30 text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                  >
+                    70% (Chuẩn)
+                  </button>
+                  <button
+                    onClick={() => onChangeVolume(1.0)}
+                    className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                      volume >= 0.98
+                        ? 'border-[#C1A0AC] bg-[#C1A0AC]/25 text-[#F0D9E4]'
+                        : 'border-[#9A8B91]/30 text-[#9A8B91] hover:text-[#D1C5CC]'
+                    }`}
+                  >
+                    100% (Tối đa)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Tự Thích Ứng Theo Vũ Trụ & 4. Hiệu Ứng Đĩa Than (Vinyl Crackle) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Adaptive Navigation Toggle */}
               <button
                 onClick={onToggleAdaptiveNav}
                 className={`p-3 rounded-lg border text-xs text-left transition-all flex items-start gap-2.5 cursor-pointer ${
                   isAdaptiveNav
-                    ? 'border-[#C1A0AC] bg-[#C1A0AC]/15 text-[#F0D9E4]'
+                    ? 'border-[#C1A0AC] bg-[#C1A0AC]/20 text-[#F0D9E4]'
                     : 'border-[#9A8B91]/30 bg-[#16131F]/50 text-[#9A8B91] hover:text-[#D1C5CC]'
                 }`}
+                title="Tự động đổi giai điệu nhẹ nhàng phù hợp với từng phân khu"
               >
                 <Radio size={16} className={`mt-0.5 shrink-0 ${isAdaptiveNav ? 'text-[#C1A0AC]' : ''}`} />
                 <div>
-                  <div className="font-serif font-semibold">Tự thích ứng vũ trụ</div>
+                  <div className="font-serif font-semibold flex items-center gap-2">
+                    <span>Tự Thích Ứng Vũ Trụ</span>
+                    <span className="text-[10px] px-1.5 py-0.2 rounded font-mono border border-current">
+                      {isAdaptiveNav ? 'BẬT' : 'TẮT'}
+                    </span>
+                  </div>
                   <div className="text-[11px] font-lora opacity-80 mt-0.5">
-                    Giai điệu tự chuyển đổi êm ái khi đổi phân khu
+                    Đổi giai điệu êm ái khi đổi phân khu ({currentSection})
                   </div>
                 </div>
               </button>
 
-              {/* Vinyl Crackle Effect Toggle */}
-              <button
-                onClick={onToggleVinylCrackle}
-                className={`p-3 rounded-lg border text-xs text-left transition-all flex items-start gap-2.5 cursor-pointer ${
+              {/* Vinyl Crackle Effect Toggle with Intensity */}
+              <div
+                className={`p-3 rounded-lg border text-xs text-left transition-all flex flex-col justify-between ${
                   isVinylCrackle
-                    ? 'border-[#C1A0AC] bg-[#C1A0AC]/15 text-[#F0D9E4]'
-                    : 'border-[#9A8B91]/30 bg-[#16131F]/50 text-[#9A8B91] hover:text-[#D1C5CC]'
+                    ? 'border-[#C1A0AC] bg-[#C1A0AC]/20 text-[#F0D9E4]'
+                    : 'border-[#9A8B91]/30 bg-[#16131F]/50 text-[#9A8B91]'
                 }`}
               >
-                <Sliders size={16} className={`mt-0.5 shrink-0 ${isVinylCrackle ? 'text-[#C1A0AC]' : ''}`} />
-                <div>
-                  <div className="font-serif font-semibold">Hiệu ứng đĩa than (Crackle)</div>
-                  <div className="text-[11px] font-lora opacity-80 mt-0.5">
-                    Mô phỏng tiếng xước kim đĩa than cổ xưa
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <Sliders size={16} className={isVinylCrackle ? 'text-[#C1A0AC]' : ''} />
+                    <span className="font-serif font-semibold">Hiệu Ứng Đĩa Than</span>
                   </div>
+                  <button
+                    onClick={onToggleVinylCrackle}
+                    className="text-[10px] px-2 py-0.5 rounded font-mono border border-current hover:bg-[#C1A0AC]/20 cursor-pointer"
+                  >
+                    {isVinylCrackle ? 'ĐANG BẬT' : 'BẬT HIỆU ỨNG'}
+                  </button>
                 </div>
-              </button>
+                <div className="text-[11px] font-lora opacity-80 mb-2">
+                  Mô phỏng tiếng xước kim đĩa than cổ xưa (Web Audio API)
+                </div>
+                {isVinylCrackle && (
+                  <div className="flex items-center gap-2 pt-1 border-t border-[#C1A0AC]/30">
+                    <span className="text-[10px] font-mono">Độ xước:</span>
+                    <input
+                      type="range"
+                      min="0.05"
+                      max="1"
+                      step="0.05"
+                      value={crackleVolume}
+                      onChange={(e) => onChangeCrackleVolume(parseFloat(e.target.value))}
+                      className="w-full accent-[#C1A0AC] h-1 bg-[#110e19] rounded cursor-pointer"
+                    />
+                    <span className="text-[10px] font-mono w-8 text-right">
+                      {Math.round(crackleVolume * 100)}%
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
