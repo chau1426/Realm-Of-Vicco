@@ -35,16 +35,21 @@ import { ChroniclesVoidSection } from './components/ChroniclesVoidSection';
 import { VictorianDivider, VictorianCorner, AntiqueKeyhole } from './components/VictorianOrnaments';
 import { ExternalLink, Sparkles, Moon, ArrowUp } from 'lucide-react';
 
-// Background image paths generated
+import bgLullabyDesktop from './assets/images/bg_lullaby_desktop.jpg';
+import bgLullabyMobile from './assets/images/bg_lullaby_mobile.jpg';
+import bgAbyssalDesktop from './assets/images/bg_abyssal_desktop.jpg';
+import bgAbyssalMobile from './assets/images/bg_abyssal_mobile.jpg';
+
+// Background image paths bundled cleanly for both dev & production builds
 const BG_IMAGES = {
   lullaby: {
-    desktop: '/src/assets/images/bg_lullaby_desktop_1794315802926.jpg',
-    mobile: '/src/assets/images/bg_lullaby_mobile_1794315805699.jpg',
+    desktop: bgLullabyDesktop,
+    mobile: bgLullabyMobile,
     pinterestUrl: 'https://pin.it/7de9Oe5Fk',
   },
   abyssal: {
-    desktop: '/src/assets/images/bg_abyssal_desktop_1794315805081.jpg',
-    mobile: '/src/assets/images/bg_abyssal_mobile_1794315805432.jpg',
+    desktop: bgAbyssalDesktop,
+    mobile: bgAbyssalMobile,
     pinterestUrl: 'https://pin.it/4vinWogPI',
   },
 };
@@ -385,34 +390,47 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-[#D1C5CC] font-lora">
-      {/* 
+      {/*
         Responsive Background Architecture:
-        - Landscape/Horizontal image on Laptop/PC (hidden on mobile, visible on sm/md/lg/xl)
-        - Portrait/Vertical image on Phone/Mobile (visible on mobile, hidden on sm+)
+        - Landscape/Horizontal image (1920x1080) on Laptop/PC (orientation: landscape)
+        - Portrait/Vertical image (1152x2048) on Phone/Mobile (orientation: portrait)
       */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Desktop Landscape Background */}
-        <div
-          className="hidden sm:block absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out"
-          style={{
-            backgroundImage: `url(${BG_IMAGES[backgroundMode].desktop})`,
-          }}
-        />
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#16131F]">
+        {(['lullaby', 'abyssal'] as const).map((mode) => {
+          const isActive = backgroundMode === mode;
+          return (
+            <picture
+              key={mode}
+              aria-hidden={!isActive}
+              data-bg-mode={mode}
+              data-active={isActive ? 'true' : 'false'}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${
+                isActive ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <source
+                media="(orientation: landscape)"
+                srcSet={BG_IMAGES[mode].desktop}
+              />
+              <img
+                src={BG_IMAGES[mode].mobile}
+                alt={`Ảnh nền chế độ ${mode === 'lullaby' ? 'Lullaby' : 'Abyssal'}`}
+                className={`w-full h-full object-cover object-center ${
+                  mode === 'abyssal'
+                    ? 'brightness-[0.80] contrast-[1.06]'
+                    : 'brightness-[0.95] contrast-[1.03]'
+                }`}
+              />
+            </picture>
+          );
+        })}
 
-        {/* Mobile Portrait Background */}
-        <div
-          className="block sm:hidden absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-in-out"
-          style={{
-            backgroundImage: `url(${BG_IMAGES[backgroundMode].mobile})`,
-          }}
-        />
-
-        {/* Velvet Gothic Scrim & Vignette for WCAG AA readability */}
+        {/* Velvet Gothic Scrim & Vignette for WCAG AA readability while keeping Pinterest artwork visible */}
         <div
           className={`absolute inset-0 transition-colors duration-1000 ${
             backgroundMode === 'lullaby'
-              ? 'bg-gradient-to-b from-[#16131F]/90 via-[#16131F]/80 to-[#16131F]/95'
-              : 'bg-gradient-to-b from-[#0e0c14]/92 via-[#16131F]/85 to-[#0e0c14]/96'
+              ? 'bg-gradient-to-b from-[#16131F]/62 via-[#16131F]/48 to-[#16131F]/72'
+              : 'bg-gradient-to-b from-[#16131F]/72 via-[#16131F]/58 to-[#16131F]/78'
           }`}
         />
 

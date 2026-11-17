@@ -16,6 +16,8 @@ import {
   isYouTubeEndedEvent,
   extractPlaybackInfo,
   decideAutoAdvanceAction,
+  resolveBackgroundOrientation,
+  selectBackgroundAsset,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -247,6 +249,25 @@ test('decideAutoAdvanceAction chooses correct playback continuation', () => {
   assert.equal(decideAutoAdvanceAction(false, true), 'next');
   assert.equal(decideAutoAdvanceAction(false, false), 'stop');
 });
+
+test('resolveBackgroundOrientation returns landscape for PC/laptop and portrait for mobile', () => {
+  assert.equal(resolveBackgroundOrientation(1440, 900), 'landscape');
+  assert.equal(resolveBackgroundOrientation(1920, 1080), 'landscape');
+  assert.equal(resolveBackgroundOrientation(390, 844), 'portrait');
+  assert.equal(resolveBackgroundOrientation(375, 667), 'portrait');
+});
+
+test('selectBackgroundAsset returns horizontal or vertical image matching mode and orientation', () => {
+  const mockAssets = {
+    lullaby: { desktop: 'lullaby-horizontal.jpg', mobile: 'lullaby-vertical.jpg' },
+    abyssal: { desktop: 'abyssal-horizontal.jpg', mobile: 'abyssal-vertical.jpg' },
+  };
+  assert.equal(selectBackgroundAsset(mockAssets, 'lullaby', 'landscape'), 'lullaby-horizontal.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'lullaby', 'portrait'), 'lullaby-vertical.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'abyssal', 'landscape'), 'abyssal-horizontal.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'abyssal', 'portrait'), 'abyssal-vertical.jpg');
+});
+
 
 
 

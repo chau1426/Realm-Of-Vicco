@@ -34,16 +34,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#16131F]/85 border-b border-[#C1A0AC]/20 transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-2 md:gap-8">
         {/* Zone 1: Brand wordmark (single text element) */}
         <button
           onClick={() => onNavigate('foyer')}
-          className="group flex items-center gap-3 text-left focus:outline-none whitespace-nowrap shrink-0"
+          className="group flex items-center gap-2 sm:gap-3 text-left focus:outline-none whitespace-nowrap shrink-0"
         >
           <div className="w-8 h-8 rounded-full border border-[#C1A0AC]/40 flex items-center justify-center bg-[#16131F] group-hover:border-[#F0D9E4] transition-colors">
             <AntiqueKeyhole size={16} className="text-[#C1A0AC] group-hover:text-[#F0D9E4] transition-colors" />
           </div>
-          <span className="font-playfair text-lg sm:text-xl font-semibold tracking-wider text-[#F0D9E4] group-hover:text-white transition-colors">
+          <span className="font-playfair text-base sm:text-xl font-semibold tracking-wider text-[#F0D9E4] group-hover:text-white transition-colors">
             REALM OF VICCO
           </span>
         </button>
@@ -79,10 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Zone 3: 1 primary action - Ambient Theme Switcher */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             onClick={onToggleBackgroundMode}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#C1A0AC]/30 bg-[#16131F]/90 text-xs text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC] hover:shadow-[0_0_12px_rgba(193,160,172,0.25)] transition-all whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-[#C1A0AC]/30 bg-[#16131F]/90 text-[11px] sm:text-xs text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC] hover:shadow-[0_0_12px_rgba(193,160,172,0.25)] transition-all whitespace-nowrap shrink-0"
             title="Chuyển đổi giao diện cảnh nền giữa Lullaby và Abyssal"
             aria-label={`Chuyển chế độ nền (Hiện tại: ${backgroundMode === 'lullaby' ? 'Lullaby' : 'Abyssal'})`}
           >
@@ -102,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile hamburger button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-[#C1A0AC] hover:text-[#F0D9E4] focus:outline-none"
+            className="md:hidden p-1.5 sm:p-2 text-[#C1A0AC] hover:text-[#F0D9E4] focus:outline-none"
             aria-label="Mở danh mục định hướng"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}

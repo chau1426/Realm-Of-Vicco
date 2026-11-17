@@ -329,4 +329,34 @@ export function decideAutoAdvanceAction(
   return 'stop';
 }
 
+export type BackgroundMode = 'lullaby' | 'abyssal';
+export type BackgroundOrientation = 'landscape' | 'portrait';
+
+/**
+ * Determines whether the viewport should render horizontal (landscape, laptop/PC)
+ * or vertical (portrait, mobile phone) background artwork.
+ */
+export function resolveBackgroundOrientation(
+  width: number,
+  height: number
+): BackgroundOrientation {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return 'landscape';
+  }
+  return width >= height ? 'landscape' : 'portrait';
+}
+
+/**
+ * Selects the matching horizontal or vertical background asset for the active mode
+ */
+export function selectBackgroundAsset<T extends { desktop: string; mobile: string }>(
+  assets: Record<BackgroundMode, T>,
+  mode: BackgroundMode,
+  orientation: BackgroundOrientation
+): string {
+  const modeAssets = assets[mode] ?? assets.lullaby;
+  return orientation === 'landscape' ? modeAssets.desktop : modeAssets.mobile;
+}
+
+
 

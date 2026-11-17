@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UniverseProfile } from '../utils/realmLogic';
 import {
   VictorianCorner,
@@ -26,6 +26,10 @@ export const PortalModal: React.FC<PortalModalProps> = ({
 }) => {
   const [imageLoaded, setImageLoaded] = useState(true);
   const [showEmbeddedPlayer, setShowEmbeddedPlayer] = useState(false);
+
+  useEffect(() => {
+    setImageLoaded(true);
+  }, [universe?.id]);
 
   if (!universe) return null;
 

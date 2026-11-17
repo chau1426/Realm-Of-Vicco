@@ -63,20 +63,20 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
 
       <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
         {/* Subtle Victorian arch crest */}
-        <div className="inline-flex items-center gap-3 px-4 py-1.5 mb-6 text-xs tracking-[0.25em] uppercase text-[#C1A0AC] border-b border-[#C1A0AC]/30">
+        <div className="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 mb-6 text-[10px] sm:text-xs tracking-[0.14em] sm:tracking-[0.25em] uppercase text-[#C1A0AC] border-b border-[#C1A0AC]/30 bg-[#16131F]/55 rounded-md backdrop-blur-[2px]">
           <span>Tiền Sảnh Hoàng Gia</span>
           <span className="text-[10px]">❖</span>
           <span>Victorian Literary Archive</span>
         </div>
 
         {/* Grand Realm Title */}
-        <h1 className="font-playfair text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#F0D9E4] mb-6 drop-shadow-[0_4px_16px_rgba(22,19,31,0.9)]">
+        <h1 className="font-playfair text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#F0D9E4] mb-6 drop-shadow-[0_4px_20px_rgba(12,10,18,0.95)]">
           REALM OF VICCO
         </h1>
 
         {/* Calligraphic dreamy quote - Exactly requested by user */}
         <div className="my-3 px-6 max-w-2xl">
-          <p className="font-script text-3xl sm:text-4xl text-[#F0D9E4]/90 tracking-wide leading-relaxed">
+          <p className="font-script text-3xl sm:text-4xl text-[#F0D9E4] tracking-wide leading-relaxed drop-shadow-[0_2px_12px_rgba(12,10,18,0.95)]">
             “Hãy chọn chiếc chìa khóa dẫn tới vũ trụ bạn mong muốn nhé.”
           </p>
         </div>

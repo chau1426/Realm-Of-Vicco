@@ -27,6 +27,7 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [lockedNoticeId, setLockedNoticeId] = useState<string | null>(null);
+  const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
 
   // Map recently visited IDs to universe profiles
   const recentUniverses = recentlyVisitedIds
@@ -146,12 +147,21 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
                   <div>
                     {/* Thumbnail portrait */}
                     <div className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#C1A0AC]/30 mb-2.5 bg-[#110e19]">
-                      <img
-                        src={univ.imageUrl}
-                        alt={univ.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {!failedImageIds[`recent-${univ.id}`] ? (
+                        <img
+                          src={univ.imageUrl}
+                          alt={univ.name}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImageIds((prev) => ({ ...prev, [`recent-${univ.id}`]: true }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-b from-[#16131F] to-[#1c1827]">
+                          <SkeletonKeyIcon size={24} className="text-[#C1A0AC] opacity-75" />
+                        </div>
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                       {isBookmarked && (
                         <div className="absolute top-1.5 right-1.5 p-1 rounded-full bg-[#16131F]/80 border border-[#F0D9E4]">
@@ -318,18 +328,24 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
                 <div>
                   {/* Card Portrait Header (1:1 / Square aspect) */}
                   <div className="relative aspect-square w-full overflow-hidden bg-[#16131F] p-4">
-                    <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#C1A0AC]/30">
-                      <img
-                        src={universe.imageUrl}
-                        alt={universe.name}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          // Styled fallback
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#16131F] via-[#16131F]/30 to-transparent" />
+                    <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#C1A0AC]/30 bg-gradient-to-b from-[#16131F] to-[#1c1827]">
+                      {!failedImageIds[universe.id] ? (
+                        <img
+                          src={universe.imageUrl}
+                          alt={universe.name}
+                          referrerPolicy="no-referrer"
+                          onError={() =>
+                            setFailedImageIds((prev) => ({ ...prev, [universe.id]: true }))
+                          }
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                          <SkeletonKeyIcon size={44} className="text-[#C1A0AC] mb-2 opacity-80" />
+                          <span className="font-playfair text-xs text-[#F0D9E4]/80">{universe.keyLabel || universe.name}</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#16131F] via-[#16131F]/30 to-transparent pointer-events-none" />
 
                       {/* Bookmark wax seal badge if remembered */}
                       {isBookmarked && (

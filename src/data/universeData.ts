@@ -1,4 +1,5 @@
 import { UniverseProfile, Track, VoidWhisper } from '../utils/realmLogic';
+import guthefordManorImg from '../assets/images/universe_gutheford_manor_1794800649995.jpg';
 
 export const UNIVERSES_DATA: UniverseProfile[] = [
   {
@@ -16,8 +17,7 @@ export const UNIVERSES_DATA: UniverseProfile[] = [
       '#Fantasy',
       '#Usercóthểthuộcbấtkìgiớitínhnào',
     ],
-    imageUrl:
-      'https://scontent.fhan7-1.fna.fbcdn.net/v/t39.30808-6/875247694_122094585669539906_3699944925643465949_n.jpg?stp=dst-jpg_tt6&cstp=mx2000x2000&ctp=s2000x2000&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=0yPGbat_E4cQ7kNvwEKtXMV&_nc_oc=AdoEgaqVhbYqIXBjRPIk1V-Jm6UnZZLfxirVoo9ULnSfG58RlxRIqrPyukW7LAcXRlc&_nc_zt=23&_nc_ht=scontent.fhan7-1.fna&_nc_gid=75EKH-fyonjm2CY-tbTysQ&_nc_ss=7b2a8&oh=00_AQTM7aay0AsJZGnQyTeDWoAoPmup2or0JEI7db6bCBRwIQ&oe=6AF79A15',
+    imageUrl: '/assets/aistudio/twisted_wonderland_069d86be.png',
     description: `“Hỡi ân nhân đáng kính của ta
 Đóa hoa của cái ác kiêu sa và tuyệt mỹ
 Kẻ công bằng nhất thế gian
@@ -51,8 +51,7 @@ Chào mừng tới Twisted Wonderland.`,
       '#Trinhthám',
       '#Usercóthểthuộcbấtkìgiớitínhnào',
     ],
-    imageUrl:
-      'https://scontent.fhan7-1.fna.fbcdn.net/v/t39.30808-6/867593181_122094593661539906_7421449939270773253_n.jpg?stp=dst-jpg_tt6&cstp=mx2000x2000&ctp=p526x296&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=EM3P3xXkan8Q7kNvwEjUgN4&_nc_oc=Ado7kBnkTo0E6VquvX1eHQafhnd-iJ-frHxQFvXqEQ_OCs-vca9k2NalU8GUO0DGxto&_nc_zt=23&_nc_ht=scontent.fhan7-1.fna&_nc_gid=xXtC1Snbyz78-NUIw9kxdw&_nc_ss=7b2a8&oh=00_AQS4-V3fWttg9fQy4Yc83NRHb6upWB7OyA53nNAOul1Zvg&oe=6AF8FC14',
+    imageUrl: guthefordManorImg,
     description: `Hầu tước Codemus Gutheford đã chết. Một người đàn ông cả đời phong lưu, tới cuối đời lại ra đi một mình trong căn phòng ngủ xa hoa nhất của dinh thự. Người đàn ông như vậy, tới cuối đời đột nhiên để lại di chúc khiến tất cả họ hàng của ông phải ngỡ ngàng.
 
 Theo các điều khoản trong di chúc của ông, những người thân cùng huyết thống - bao gồm con cái, cháu chắt, anh chị em họ, cùng các cháu trai, cháu gái - đã được quản gia của gia tộc, một người đàn ông gầy gò tên là Daniel Hart, triệu tập đến dinh thự. Theo như những gì được đề cập trong bản di chúc, bất cứ ai ở lại trong khuôn viên dinh thự suốt bảy ngày để tang sẽ được thừa hưởng một phần gia sản khổng lồ của ngài hầu tước này.
@@ -81,8 +80,7 @@ Bot này chứa nhiều kết cục, nhiều NPCs, cơ chế phản bội ngẫu
       '#Nhiềuđộkhókhácnhau',
       '#Usercóthểthuộcbấtkìgiớitínhnào',
     ],
-    imageUrl:
-      'https://scontent.fhan7-1.fna.fbcdn.net/v/t39.30808-6/897081855_122100835059539906_8853939761702862843_n.jpg?stp=dst-jpg_tt6&cstp=mx2000x2000&ctp=p526x296&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=Bczmt3eEdr4Q7kNvwEyzL_z&_nc_oc=AdoXwCsIwRBQCIVCCfOEB2ymyb4VM3oCFuIu2DccCKZir1_wy__EOzV_9kgcZBB9uWU&_nc_zt=23&_nc_ht=scontent.fhan7-1.fna&_nc_gid=xEuO3Trjj0nHma2K8fD-aA&_nc_ss=7b2a8&oh=00_AQTbwaAvHN63vBKmmXa213W85ydj4cPDOzxEuhnqtHGrlw&oe=6AF8F9A6',
+    imageUrl: '/assets/aistudio/mod-ind_opw_a886ba2b',
     description: `Hẳn là nhiều bạn khi còn bé đã luôn mơ ước được trở thành người mẫu để được khoác lên mình những bộ đồ đẹp đẽ, được trang điểm, làm tóc, được chăm chút ngoại hình một cách cầu kì nhỉ? Well, nhìn Naomi Campbell, Adriana Lima, Devon Aoki,… ta đều có thể thấy được sự hào nhoáng đến lóa mắt của việc làm người mẫu mang lại. Ừ thì ai mà chẳng muốn mình trông thật xinh đẹp, cá tính, lộng lẫy, tỏa sáng và được tung hô cơ chứ.
 
 Phàm là ngành nghề nào càng hào nhoáng thì áp lực cạnh tranh sẽ càng cao. Ngành công nghiệp người mẫu cũng không phải ngoại lệ. Để có những tấm hình hoàn hảo, những áp phích quảng cáo mà bạn dễ dàng bắt gặp trên đường, trong các trung tâm thương mại, trên các nền tảng mua sắm online,… tất cả đều nhờ vào công sức của cả một đội ngũ đông đảo phía sau làm việc không ngừng nghỉ. Mọi thứ phải thật chỉnh chu, thật hoàn hảo trước khi đưa ra cho công chúng và các nhà phê bình chiêm ngưỡng, đánh giá.
