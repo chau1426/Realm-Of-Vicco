@@ -1,5 +1,4 @@
 import { UniverseProfile, Track, VoidWhisper } from '../utils/realmLogic';
-import guthefordManorImg from '../assets/images/universe_gutheford_manor_1794800649995.jpg';
 
 export const UNIVERSES_DATA: UniverseProfile[] = [
   {
@@ -51,7 +50,7 @@ Chào mừng tới Twisted Wonderland.`,
       '#Trinhthám',
       '#Usercóthểthuộcbấtkìgiớitínhnào',
     ],
-    imageUrl: guthefordManorImg,
+    imageUrl: '/assets/aistudio/di_ch_c_h_u_t__c_03f5b65e',
     description: `Hầu tước Codemus Gutheford đã chết. Một người đàn ông cả đời phong lưu, tới cuối đời lại ra đi một mình trong căn phòng ngủ xa hoa nhất của dinh thự. Người đàn ông như vậy, tới cuối đời đột nhiên để lại di chúc khiến tất cả họ hàng của ông phải ngỡ ngàng.
 
 Theo các điều khoản trong di chúc của ông, những người thân cùng huyết thống - bao gồm con cái, cháu chắt, anh chị em họ, cùng các cháu trai, cháu gái - đã được quản gia của gia tộc, một người đàn ông gầy gò tên là Daniel Hart, triệu tập đến dinh thự. Theo như những gì được đề cập trong bản di chúc, bất cứ ai ở lại trong khuôn viên dinh thự suốt bảy ngày để tang sẽ được thừa hưởng một phần gia sản khổng lồ của ngài hầu tước này.
@@ -93,6 +92,37 @@ The flash is on and all eyes are on you, gorgeous. Chứng minh cho họ thấy 
     teleportUrl:
       'https://aistudio.google.com/app/u/8/prompts/1muPpPdtmohSbxubZzJS58m9Nwsz9jXv6',
     keyLabel: 'Chìa Khóa Ánh Đèn Runway',
+  },
+  {
+    id: 'hollywood-dream-ow',
+    name: '𝐇𝐎𝐋𝐋𝐘𝐖𝐎𝐎𝐃 𝐃𝐑𝐄𝐀𝐌 𝐎𝐖 - OW Giấc Mơ Hollywood',
+    category: 'exclusive',
+    categoryLabel: 'Vũ Trụ Độc Quyền',
+    tags: [
+      '#Openworld',
+      '#Khôngcóplot',
+      '#Hiệnđại',
+      '#Đờithường',
+      '#Drama',
+      '#Nhiềuđộkhókhácnhau',
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+      '#Showbiz',
+    ],
+    imageUrl: '/assets/aistudio/927438231_122112148731539906_4923054963836423344_n_2ca9dce8.jpg',
+    description: `Los Angeles, California. Một thành phố nơi những giấc mơ bắt đầu, nơi khởi đầu sự nghiệp bạc tỷ, nơi danh tiếng có thể thay đổi chỉ sau một đêm. Chào mừng đến với Hollywood - kinh đô của nền công nghiệp giải trí Hoa Kỳ, nơi quy tụ vô số ngôi sao giải trí hàng đầu và những bộ phim bom tấn với doanh thu khổng lồ.
+
+Đằng sau những buổi công chiếu hào nhoáng, các lễ trao giải xa hoa, những bữa tiệc sang trọng và những gương mặt quen thuộc trên màn ảnh là một ngành công nghiệp khổng lồ với các mắt xích gắn kết chặt chẽ với nhau. Hollywood không chỉ được xây dựng dựa trên sự sáng tạo và tài năng của vô số con người mà còn dựa trên những tham vọng to lớn, chiến lược kinh doanh sắc bén, tầm ảnh hưởng sâu sắc, sự cạnh tranh không ngừng và các mối quan hệ bao quanh nó.
+
+Hollywood, cũng như bao nền công nghiệp khác, là một nền công nghiệp chưa bao giờ ngừng chuyển động.
+
+Vô số dự án mới đang được chắp tay thực hiện. Vô số gương mặt mới được tuyển chọn. Các hãng phim lớn nhỏ đều đau đầu cân nhắc những lựa chọn có thể dẫn tới thành bại của những đứa con tinh thần. Vô số thỏa thuận, bản hợp đồng vẫn đang được đàm phán. Có những người dần trở nên nổi tiếng, có những người đang cố vùng vẫy trong cảnh lụi tàn trong khi những người khác thì vẫn chật vật tìm kiếm chỗ đứng cho mình ở Hollywood. Và đâu đó tại Los Angeles, một con người nhỏ bé với ước mơ lớn đã sẵn sàng để viết nên lịch sử của riêng mình.
+
+Giấc mơ Mỹ đang ở ngay trước mắt bạn. Vô số cơ hội, thảm đỏ, những chiếc máy ảnh chớp nháy đều đang chờ đợi bạn. Ready to see your name featured on THE Hollywood Walk of Fame?`,
+    themeSongUrl: 'https://youtu.be/eySyB_HMzXk?si=_Frm-6cALOG6Bv5l',
+    youtubeId: 'eySyB_HMzXk',
+    teleportUrl:
+      'https://aistudio.google.com/app/u/2/prompts/1neOq6xJIuPxhjyONzmB-G-dCdhaQh9el',
+    keyLabel: 'Chìa Khóa Đại Lộ Danh Vọng',
   },
 ];
 

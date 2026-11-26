@@ -125,23 +125,26 @@ export function getAdaptiveTrackIndex(
   if (tracks.length === 0) return 0;
 
   switch (section) {
-    case 'foyer':
+    case 'foyer': {
       const foyerIndex = tracks.findIndex(
         (t) => t.title.includes('Lucid Dream') || t.title.includes('Cool With You')
       );
       return foyerIndex >= 0 ? foyerIndex : 0;
-    case 'multiverse':
+    }
+    case 'multiverse': {
       const multiIndex = tracks.findIndex(
         (t) => t.title.includes('Accendio') || t.title.includes('Hann')
       );
       return multiIndex >= 0 ? multiIndex : 1;
+    }
     case 'music':
       return 0;
-    case 'chronicles':
+    case 'chronicles': {
       const chronIndex = tracks.findIndex(
         (t) => t.title.includes('Fox Rain') || t.title.includes('Hope Not')
       );
       return chronIndex >= 0 ? chronIndex : 2;
+    }
     default:
       return 0;
   }
@@ -357,6 +360,7 @@ export function selectBackgroundAsset<T extends { desktop: string; mobile: strin
   const modeAssets = assets[mode] ?? assets.lullaby;
   return orientation === 'landscape' ? modeAssets.desktop : modeAssets.mobile;
 }
+
 
 
 

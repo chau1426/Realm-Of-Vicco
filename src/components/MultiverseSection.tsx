@@ -309,7 +309,13 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
+        <div
+          className={`grid grid-cols-1 gap-8 mb-20 ${
+            filteredUniverses.length === 2 || filteredUniverses.length === 4
+              ? 'md:grid-cols-2 max-w-5xl mx-auto'
+              : 'lg:grid-cols-3'
+          }`}
+        >
           {filteredUniverses.map((universe) => {
             const isBookmarked = bookmarkedIds.includes(universe.id);
 

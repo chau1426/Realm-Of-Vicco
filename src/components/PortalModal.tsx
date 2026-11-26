@@ -210,9 +210,12 @@ export const PortalModal: React.FC<PortalModalProps> = ({
               {/* Introduction Story with Editorial Drop Caps and Poetic Stanzas */}
               <div className="prose prose-invert max-w-none text-sm text-[#D1C5CC] space-y-5 font-lora leading-relaxed">
                 {paragraphs.map((p, i) => {
-                  const isPoem = p.includes('Hỡi ân nhân') || p.includes('Gương kia ngự ở trên tường') || p.startsWith('“') || p.includes('\n');
+                  const isPoemBlock = (text: string) =>
+                    text.includes('Hỡi ân nhân') || text.includes('Gương kia');
+                  const isPoem = isPoemBlock(p);
+                  const firstIsPoem = paragraphs.length > 0 && isPoemBlock(paragraphs[0]);
 
-                  if (isPoem && (p.includes('Hỡi ân nhân') || p.includes('Gương kia'))) {
+                  if (isPoem) {
                     return (
                       <div
                         key={i}
@@ -225,11 +228,13 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                     );
                   }
 
+                  const shouldDropCap = (!firstIsPoem && i === 0) || (firstIsPoem && i === 1);
+
                   return (
                     <p
                       key={i}
                       className={
-                        i === 1 || (i === 0 && !isPoem)
+                        shouldDropCap
                           ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
                           : ''
                       }

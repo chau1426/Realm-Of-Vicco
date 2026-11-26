@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { VoidWhisper, validateWhisper } from '../utils/realmLogic';
+import { VoidWhisper, validateWhisper, normalizeSearchString } from '../utils/realmLogic';
 import { VictorianCorner, VictorianDivider, WaxSealIcon } from './VictorianOrnaments';
 import { BookOpen, Feather, Flame, Send, Sparkles, MessageSquare, Filter } from 'lucide-react';
 
@@ -27,6 +27,7 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
     '𝐓𝐇𝐄 𝐆𝐔𝐓𝐇𝐄𝐑𝐅𝐎𝐑𝐃 𝐈𝐍𝐇𝐄𝐑𝐈𝐓𝐀𝐍𝐂𝐄',
     '𝐓𝐖𝐈𝐒𝐓𝐄𝐃 𝐖𝐎𝐍𝐃𝐄𝐑𝐋𝐀𝐍𝐃 𝐎𝐏𝐄𝐍 𝐖𝐎𝐑𝐋𝐃',
     '𝐌𝐎𝐃𝐄𝐋𝐈𝐍𝐆 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐘 𝐎𝐖',
+    '𝐇𝐎𝐋𝐋𝐘𝐖𝐎𝐎𝐃 𝐃𝐑𝐄𝐀𝐌 𝐎𝐖',
   ];
 
   const handleSubmitWhisper = (e: React.FormEvent) => {
@@ -49,7 +50,9 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
   const filteredWhispers =
     filterUniverse === 'all'
       ? whispers
-      : whispers.filter((w) => w.universe.toLowerCase().includes(filterUniverse.toLowerCase()));
+      : whispers.filter((w) =>
+          normalizeSearchString(w.universe).includes(normalizeSearchString(filterUniverse))
+        );
 
   return (
     <section id="chronicles-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -209,6 +212,7 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
               <option value="GUTHERFORD">Di Chúc Ngài Hầu Tước</option>
               <option value="TWISTED">Twisted Wonderland</option>
               <option value="MODELING">OW Người Mẫu</option>
+              <option value="HOLLYWOOD">OW Giấc Mơ Hollywood</option>
               <option value="Hư Vô">Hư Vô Địa Vực</option>
             </select>
           </div>
