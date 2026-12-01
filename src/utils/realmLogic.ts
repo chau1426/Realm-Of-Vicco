@@ -332,8 +332,46 @@ export function decideAutoAdvanceAction(
   return 'stop';
 }
 
-export type BackgroundMode = 'lullaby' | 'abyssal';
+export type BackgroundMode = 'lullaby' | 'abyssal' | 'nocturne' | 'ethereal';
 export type BackgroundOrientation = 'landscape' | 'portrait';
+
+export const BACKGROUND_MODES: readonly BackgroundMode[] = [
+  'lullaby',
+  'abyssal',
+  'nocturne',
+  'ethereal',
+] as const;
+
+export const BACKGROUND_MODE_LABELS: Record<BackgroundMode, string> = {
+  lullaby: 'Lullaby',
+  abyssal: 'Abyssal',
+  nocturne: 'Nocturne',
+  ethereal: 'Ethereal',
+};
+
+/**
+ * Parses a stored string into a valid BackgroundMode, defaulting to 'lullaby'.
+ */
+export function parseBackgroundMode(value: string | null | undefined): BackgroundMode {
+  if (
+    value === 'lullaby' ||
+    value === 'abyssal' ||
+    value === 'nocturne' ||
+    value === 'ethereal'
+  ) {
+    return value;
+  }
+  return 'lullaby';
+}
+
+/**
+ * Cycles to the next BackgroundMode in order: Lullaby -> Abyssal -> Nocturne -> Ethereal -> Lullaby
+ */
+export function getNextBackgroundMode(current: BackgroundMode): BackgroundMode {
+  const idx = BACKGROUND_MODES.indexOf(current);
+  if (idx === -1) return 'lullaby';
+  return BACKGROUND_MODES[(idx + 1) % BACKGROUND_MODES.length];
+}
 
 /**
  * Determines whether the viewport should render horizontal (landscape, laptop/PC)
@@ -360,7 +398,3 @@ export function selectBackgroundAsset<T extends { desktop: string; mobile: strin
   const modeAssets = assets[mode] ?? assets.lullaby;
   return orientation === 'landscape' ? modeAssets.desktop : modeAssets.mobile;
 }
-
-
-
-

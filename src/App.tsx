@@ -9,6 +9,11 @@ import {
   UniverseProfile,
   Track,
   VoidWhisper,
+  BackgroundMode,
+  BACKGROUND_MODES,
+  BACKGROUND_MODE_LABELS,
+  parseBackgroundMode,
+  getNextBackgroundMode,
   getNextTrackIndex,
   getAdaptiveTrackIndex,
   updateRecentlyVisited,
@@ -39,18 +44,39 @@ import bgLullabyDesktop from './assets/images/bg_lullaby_desktop.jpg';
 import bgLullabyMobile from './assets/images/bg_lullaby_mobile.jpg';
 import bgAbyssalDesktop from './assets/images/bg_abyssal_desktop.jpg';
 import bgAbyssalMobile from './assets/images/bg_abyssal_mobile.jpg';
+import bgNocturneDesktop from './assets/images/bg_nocturne_desktop.jpg';
+import bgNocturneMobile from './assets/images/bg_nocturne_mobile.jpg';
+import bgEtherealDesktop from './assets/images/bg_ethereal_desktop.jpg';
+import bgEtherealMobile from './assets/images/bg_ethereal_mobile.jpg';
 
 // Background image paths bundled cleanly for both dev & production builds
-const BG_IMAGES = {
+const BG_IMAGES: Record<
+  BackgroundMode,
+  { desktop: string; mobile: string; pinterestUrl: string; imgFilterClass: string }
+> = {
   lullaby: {
     desktop: bgLullabyDesktop,
     mobile: bgLullabyMobile,
     pinterestUrl: 'https://pin.it/7de9Oe5Fk',
+    imgFilterClass: 'brightness-[0.95] contrast-[1.03]',
   },
   abyssal: {
     desktop: bgAbyssalDesktop,
     mobile: bgAbyssalMobile,
     pinterestUrl: 'https://pin.it/4vinWogPI',
+    imgFilterClass: 'brightness-[0.80] contrast-[1.06]',
+  },
+  nocturne: {
+    desktop: bgNocturneDesktop,
+    mobile: bgNocturneMobile,
+    pinterestUrl: 'https://pin.it/540YJErzp',
+    imgFilterClass: 'brightness-[0.90] contrast-[1.04]',
+  },
+  ethereal: {
+    desktop: bgEtherealDesktop,
+    mobile: bgEtherealMobile,
+    pinterestUrl: 'https://pin.it/1AFzLMosI',
+    imgFilterClass: 'brightness-[0.76] contrast-[1.05]',
   },
 };
 
@@ -58,10 +84,10 @@ export default function App() {
   // Navigation section
   const [currentSection, setCurrentSection] = useState<'foyer' | 'multiverse' | 'music' | 'chronicles'>('foyer');
 
-  // Background Theme Mode (Lullaby vs Abyssal)
-  const [backgroundMode, setBackgroundMode] = useState<'lullaby' | 'abyssal'>(() => {
+  // Background Theme Mode (Lullaby · Abyssal · Nocturne · Ethereal)
+  const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(() => {
     const saved = localStorage.getItem('vicco_bg_mode');
-    return saved === 'abyssal' ? 'abyssal' : 'lullaby';
+    return parseBackgroundMode(saved);
   });
 
   // Selected Universe for Portal Modal
@@ -209,9 +235,9 @@ export default function App() {
     }
   };
 
-  // Toggle Background Mode
+  // Cycle Background Mode (Lullaby -> Abyssal -> Nocturne -> Ethereal -> Lullaby)
   const handleToggleBackgroundMode = () => {
-    setBackgroundMode((prev) => (prev === 'lullaby' ? 'abyssal' : 'lullaby'));
+    setBackgroundMode((prev) => getNextBackgroundMode(prev));
   };
 
   // Toggle Bookmark
@@ -396,7 +422,7 @@ export default function App() {
         - Portrait/Vertical image (1152x2048) on Phone/Mobile (orientation: portrait)
       */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#16131F]">
-        {(['lullaby', 'abyssal'] as const).map((mode) => {
+        {BACKGROUND_MODES.map((mode) => {
           const isActive = backgroundMode === mode;
           return (
             <picture
@@ -414,12 +440,8 @@ export default function App() {
               />
               <img
                 src={BG_IMAGES[mode].mobile}
-                alt={`Ảnh nền chế độ ${mode === 'lullaby' ? 'Lullaby' : 'Abyssal'}`}
-                className={`w-full h-full object-cover object-center ${
-                  mode === 'abyssal'
-                    ? 'brightness-[0.80] contrast-[1.06]'
-                    : 'brightness-[0.95] contrast-[1.03]'
-                }`}
+                alt={`Ảnh nền chế độ ${BACKGROUND_MODE_LABELS[mode]}`}
+                className={`w-full h-full object-cover object-center ${BG_IMAGES[mode].imgFilterClass}`}
               />
             </picture>
           );
@@ -428,7 +450,7 @@ export default function App() {
         {/* Velvet Gothic Scrim & Vignette for WCAG AA readability while keeping Pinterest artwork visible */}
         <div
           className={`absolute inset-0 transition-colors duration-1000 ${
-            backgroundMode === 'lullaby'
+            backgroundMode === 'lullaby' || backgroundMode === 'nocturne'
               ? 'bg-gradient-to-b from-[#16131F]/62 via-[#16131F]/48 to-[#16131F]/72'
               : 'bg-gradient-to-b from-[#16131F]/72 via-[#16131F]/58 to-[#16131F]/78'
           }`}
@@ -582,27 +604,22 @@ export default function App() {
             </p>
 
             {/* Pinterest Background Reference Links */}
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-4 text-[11px] text-[#9A8B91]">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] text-[#9A8B91]">
               <span>Ảnh nền tham chiếu:</span>
-              <a
-                href={BG_IMAGES.lullaby.pinterestUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#F0D9E4] underline decoration-[#C1A0AC]/40 flex items-center gap-1"
-              >
-                <span>Pinterest Lullaby</span>
-                <ExternalLink size={10} />
-              </a>
-              <span>·</span>
-              <a
-                href={BG_IMAGES.abyssal.pinterestUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#F0D9E4] underline decoration-[#C1A0AC]/40 flex items-center gap-1"
-              >
-                <span>Pinterest Abyssal</span>
-                <ExternalLink size={10} />
-              </a>
+              {BACKGROUND_MODES.map((mode, idx) => (
+                <React.Fragment key={mode}>
+                  {idx > 0 && <span>·</span>}
+                  <a
+                    href={BG_IMAGES[mode].pinterestUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#F0D9E4] underline decoration-[#C1A0AC]/40 flex items-center gap-1"
+                  >
+                    <span>Pinterest {BACKGROUND_MODE_LABELS[mode]}</span>
+                    <ExternalLink size={10} />
+                  </a>
+                </React.Fragment>
+              ))}
             </div>
 
             <div className="pt-4 border-t border-[#9A8B91]/15 text-[11px] text-[#9A8B91]/70 font-mono flex flex-wrap items-center justify-between gap-4">

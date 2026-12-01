@@ -18,6 +18,8 @@ import {
   decideAutoAdvanceAction,
   resolveBackgroundOrientation,
   selectBackgroundAsset,
+  parseBackgroundMode,
+  getNextBackgroundMode,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -261,14 +263,30 @@ test('selectBackgroundAsset returns horizontal or vertical image matching mode a
   const mockAssets = {
     lullaby: { desktop: 'lullaby-horizontal.jpg', mobile: 'lullaby-vertical.jpg' },
     abyssal: { desktop: 'abyssal-horizontal.jpg', mobile: 'abyssal-vertical.jpg' },
+    nocturne: { desktop: 'nocturne-horizontal.jpg', mobile: 'nocturne-vertical.jpg' },
+    ethereal: { desktop: 'ethereal-horizontal.jpg', mobile: 'ethereal-vertical.jpg' },
   };
   assert.equal(selectBackgroundAsset(mockAssets, 'lullaby', 'landscape'), 'lullaby-horizontal.jpg');
   assert.equal(selectBackgroundAsset(mockAssets, 'lullaby', 'portrait'), 'lullaby-vertical.jpg');
   assert.equal(selectBackgroundAsset(mockAssets, 'abyssal', 'landscape'), 'abyssal-horizontal.jpg');
   assert.equal(selectBackgroundAsset(mockAssets, 'abyssal', 'portrait'), 'abyssal-vertical.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'nocturne', 'landscape'), 'nocturne-horizontal.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'nocturne', 'portrait'), 'nocturne-vertical.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'ethereal', 'landscape'), 'ethereal-horizontal.jpg');
+  assert.equal(selectBackgroundAsset(mockAssets, 'ethereal', 'portrait'), 'ethereal-vertical.jpg');
 });
 
+test('parseBackgroundMode and getNextBackgroundMode cycle through all 4 background modes cleanly', () => {
+  assert.equal(parseBackgroundMode('lullaby'), 'lullaby');
+  assert.equal(parseBackgroundMode('abyssal'), 'abyssal');
+  assert.equal(parseBackgroundMode('nocturne'), 'nocturne');
+  assert.equal(parseBackgroundMode('ethereal'), 'ethereal');
+  assert.equal(parseBackgroundMode('invalid'), 'lullaby');
+  assert.equal(parseBackgroundMode(null), 'lullaby');
 
-
-
+  assert.equal(getNextBackgroundMode('lullaby'), 'abyssal');
+  assert.equal(getNextBackgroundMode('abyssal'), 'nocturne');
+  assert.equal(getNextBackgroundMode('nocturne'), 'ethereal');
+  assert.equal(getNextBackgroundMode('ethereal'), 'lullaby');
+});
 

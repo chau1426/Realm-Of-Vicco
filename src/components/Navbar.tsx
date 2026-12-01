@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { AntiqueKeyhole, PortalGatewayIcon } from './VictorianOrnaments';
-import { Disc3, Moon, Sparkles, BookOpen, Menu, X } from 'lucide-react';
+import { Disc3, Moon, Sparkles, CloudMoon, Feather, BookOpen, Menu, X } from 'lucide-react';
+import { BackgroundMode, BACKGROUND_MODE_LABELS } from '../utils/realmLogic';
 
 interface NavbarProps {
   currentSection: 'foyer' | 'multiverse' | 'music' | 'chronicles';
   onNavigate: (section: 'foyer' | 'multiverse' | 'music' | 'chronicles') => void;
-  backgroundMode: 'lullaby' | 'abyssal';
+  backgroundMode: BackgroundMode;
   onToggleBackgroundMode: () => void;
   isPlayingMusic: boolean;
   onOpenMusicRoom: () => void;
@@ -31,6 +32,21 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'music', label: 'Phòng Nhạc', icon: <Disc3 size={14} className={`text-[#C1A0AC] ${isPlayingMusic ? 'animate-spin-slow' : ''}`} /> },
     { id: 'chronicles', label: 'Về Địa Vực', icon: <BookOpen size={14} className="text-[#C1A0AC]" /> },
   ];
+
+  const renderModeIcon = (mode: BackgroundMode) => {
+    switch (mode) {
+      case 'lullaby':
+        return <Sparkles size={13} className="text-[#C1A0AC]" />;
+      case 'abyssal':
+        return <Moon size={13} className="text-[#9A8B91]" />;
+      case 'nocturne':
+        return <CloudMoon size={13} className="text-[#B8C4D8]" />;
+      case 'ethereal':
+        return <Feather size={13} className="text-[#F0D9E4]" />;
+    }
+  };
+
+  const currentModeLabel = BACKGROUND_MODE_LABELS[backgroundMode];
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[#16131F]/85 border-b border-[#C1A0AC]/20 transition-all duration-300">
@@ -82,21 +98,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             onClick={onToggleBackgroundMode}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-[#C1A0AC]/30 bg-[#16131F]/90 text-[11px] sm:text-xs text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC] hover:shadow-[0_0_12px_rgba(193,160,172,0.25)] transition-all whitespace-nowrap shrink-0"
-            title="Chuyển đổi giao diện cảnh nền giữa Lullaby và Abyssal"
-            aria-label={`Chuyển chế độ nền (Hiện tại: ${backgroundMode === 'lullaby' ? 'Lullaby' : 'Abyssal'})`}
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-[#C1A0AC]/30 bg-[#16131F]/90 text-[11px] sm:text-xs text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC] hover:shadow-[0_0_12px_rgba(193,160,172,0.25)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            title="Chuyển đổi giao diện cảnh nền (Lullaby · Abyssal · Nocturne · Ethereal)"
+            aria-label={`Chuyển chế độ nền (Hiện tại: ${currentModeLabel})`}
           >
-            {backgroundMode === 'lullaby' ? (
-              <>
-                <Sparkles size={13} className="text-[#C1A0AC]" />
-                <span className="font-serif">Cảnh: Lullaby</span>
-              </>
-            ) : (
-              <>
-                <Moon size={13} className="text-[#9A8B91]" />
-                <span className="font-serif">Cảnh: Abyssal</span>
-              </>
-            )}
+            {renderModeIcon(backgroundMode)}
+            <span className="font-serif">Cảnh: {currentModeLabel}</span>
           </button>
 
           {/* Mobile hamburger button */}
