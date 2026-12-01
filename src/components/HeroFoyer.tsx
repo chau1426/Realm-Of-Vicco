@@ -77,7 +77,7 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
         {/* Calligraphic dreamy quote - Exactly requested by user */}
         <div className="my-3 px-4 sm:px-6 max-w-3xl">
           <p className="font-script text-2xl sm:text-4xl text-[#F0D9E4] tracking-wide leading-relaxed drop-shadow-[0_2px_12px_rgba(12,10,18,0.95)]">
-            “Rời bỏ thực tại cũ, đắm mình vào Địa Vực. Chào mừng Lữ Khách đã bước vào Địa Vực Của Vicco.”
+            “Rời bỏ thực tại cũ, đắm mình vào Địa Vực. Chào mừng đàn thiên nga xinh đẹp đã bước vào Địa Vực Của Vicco”
           </p>
         </div>
 
