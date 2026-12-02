@@ -29,7 +29,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   const progressPercent = calcAudioProgressPercent(currentTime, duration);
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all overflow-hidden group/mini">
+    <div className="fixed bottom-4 left-4 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all overflow-hidden group/mini">
       {/* Micro Progress Bar across bottom */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#16131F]/60">
         <div
