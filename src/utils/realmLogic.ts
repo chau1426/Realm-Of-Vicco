@@ -286,26 +286,51 @@ export function isYouTubeEndedEvent(data: unknown): boolean {
 }
 
 /**
- * Extracts currentTime, duration, and playerState if present in a YouTube API message
+ * Extracts currentTime, duration, playerState, ready flag, and errorCode from a YouTube API message
  */
 export function extractPlaybackInfo(data: unknown): {
   currentTime?: number;
   duration?: number;
   playerState?: number;
+  isReady?: boolean;
+  errorCode?: number;
 } | null {
   if (!data || typeof data !== 'object') return null;
   const msg = data as Record<string, unknown>;
 
-  const result: { currentTime?: number; duration?: number; playerState?: number } = {};
+  const result: {
+    currentTime?: number;
+    duration?: number;
+    playerState?: number;
+    isReady?: boolean;
+    errorCode?: number;
+  } = {};
+
+  if (msg.event === 'onReady') {
+    result.isReady = true;
+    return result;
+  }
+
+  if (msg.event === 'onError' && typeof msg.info === 'number') {
+    result.errorCode = msg.info;
+    return result;
+  }
 
   if (msg.event === 'onStateChange' && typeof msg.info === 'number') {
     result.playerState = msg.info;
     return result;
   }
 
-  if (msg.event === 'infoDelivery' && msg.info && typeof msg.info === 'object') {
+  if (
+    (msg.event === 'infoDelivery' || msg.event === 'initialDelivery') &&
+    msg.info &&
+    typeof msg.info === 'object'
+  ) {
     const info = msg.info as Record<string, unknown>;
-    if (typeof info.currentTime === 'number') {
+    if (msg.event === 'initialDelivery') {
+      result.isReady = true;
+    }
+    if (typeof info.currentTime === 'number' && !isNaN(info.currentTime)) {
       result.currentTime = info.currentTime;
     }
     if (typeof info.duration === 'number' && info.duration > 0) {
@@ -318,6 +343,78 @@ export function extractPlaybackInfo(data: unknown): {
   }
 
   return null;
+}
+
+/**
+ * Only advance the local progress clock when both user intent (isPlaying)
+ * and actual YouTube player state (1 = PLAYING) confirm audio is actively playing.
+ */
+export function shouldAdvancePlaybackClock(
+  isPlaying: boolean,
+  playerState: number | null
+): boolean {
+  return isPlaying && playerState === 1;
+}
+
+/**
+ * Reconciles UI isPlaying state with actual YouTube IFrame playerState updates
+ * so paused/stopped/blocked audio never leaves the progress bar running.
+ */
+export function reconcilePlayerState(params: {
+  isPlaying: boolean;
+  playerState: number;
+  inStartupGrace: boolean;
+}): { nextIsPlaying: boolean; shouldStopTimer: boolean } {
+  const { isPlaying, playerState, inStartupGrace } = params;
+
+  if (playerState === 1) {
+    return { nextIsPlaying: true, shouldStopTimer: false };
+  }
+
+  if (playerState === 3) {
+    // Buffering: audio temporarily halted, keep play intent but freeze timer
+    return { nextIsPlaying: isPlaying, shouldStopTimer: true };
+  }
+
+  if (playerState === 2 || playerState === -1 || playerState === 5) {
+    // Paused / Unstarted / Cued: if outside brief startup grace window, sync UI to paused
+    if (inStartupGrace) {
+      return { nextIsPlaying: isPlaying, shouldStopTimer: true };
+    }
+    return { nextIsPlaying: false, shouldStopTimer: true };
+  }
+
+  return { nextIsPlaying: isPlaying, shouldStopTimer: playerState !== 1 };
+}
+
+/**
+ * Builds a YouTube embed URL with proper enablejsapi & origin parameters
+ */
+export function buildYouTubeEmbedUrl(
+  youtubeId: string,
+  options: {
+    autoplay?: boolean;
+    mute?: boolean;
+    controls?: boolean;
+    origin?: string;
+  } = {}
+): string {
+  const params = new URLSearchParams({
+    enablejsapi: '1',
+    autoplay: options.autoplay ? '1' : '0',
+    playsinline: '1',
+    controls: options.controls ? '1' : '0',
+    disablekb: options.controls ? '0' : '1',
+    fs: options.controls ? '1' : '0',
+    rel: '0',
+  });
+  if (options.mute) {
+    params.set('mute', '1');
+  }
+  if (options.origin) {
+    params.set('origin', options.origin);
+  }
+  return `https://www.youtube-nocookie.com/embed/${youtubeId}?${params.toString()}`;
 }
 
 /**

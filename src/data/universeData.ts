@@ -145,41 +145,4 @@ export const TRACKS_DATA: Track[] = [
   { id: '16', title: 'Bird Of A Feather', artist: 'BILLIE EILISH', youtubeUrl: 'https://youtu.be/d5gf9dXbPi0', youtubeId: 'd5gf9dXbPi0', moodTag: 'Lullaby', defaultDuration: 193 },
 ];
 
-export const INITIAL_WHISPERS: VoidWhisper[] = [
-  {
-    id: 'whisper-seed-1',
-    author: 'Người sống sót qua đêm thứ năm',
-    universe: '𝐓𝐇𝐄 𝐆𝐔𝐓𝐇𝐄𝐑𝐅𝐎𝐑𝐃 𝐈𝐍𝐇𝐄𝐑𝐈𝐓𝐀𝐍𝐂𝐄',
-    text: 'Đừng bao giờ tin nụ cười của người quản gia Daniel Hart khi ông ta rót rượu vang lúc nửa đêm. Căn hầm rượu phía Tây có tiếng cào xước sau giá gỗ... Nhưng có lẽ gia tài của ngài hầu tước đã nhuộm máu từ rất lâu trước khi chúng ta đặt chân tới.',
-    timestamp: '2 giờ trước',
-    resonances: 42,
-    sealColor: '#C1A0AC',
-  },
-  {
-    id: 'whisper-seed-2',
-    author: 'Giám đốc Sáng tạo Ẩn danh',
-    universe: '𝐌𝐎𝐃𝐄𝐋𝐈𝐍𝐆 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐘 𝐎𝐖',
-    text: 'Ánh đèn flash ở Milan rực rỡ đến mức khiến ta quên mất bản thân từng là ai. Khi bước chân xuống sàn diễn lúc 2 giờ sáng giữa cơn sốt 39 độ, điều duy nhất giữ tôi lại chính là lòng kiêu hãnh của một tạo vật sinh ra để tỏa sáng.',
-    timestamp: 'Hôm qua',
-    resonances: 29,
-    sealColor: '#F0D9E4',
-  },
-  {
-    id: 'whisper-seed-3',
-    author: 'Kẻ giữ linh hồn không ma thuật',
-    universe: '𝐓𝐖𝐈𝐒𝐓𝐄𝐃 𝐖𝐎𝐍𝐃𝐄𝐑𝐋𝐀𝐍𝐃 𝐎𝐏𝐄𝐍 𝐖𝐎𝐑𝐋𝐃',
-    text: 'Hành lang Night Ravens College về đêm thoảng mùi hoa hồng đen và tro tàn ma thuật. Riddle vẫn đang duyệt lại từng điều luật vô lý, nhưng khi nhìn vào mắt cậu ấy lúc ánh trăng rọi qua cửa kính màu, tôi nhận ra đứa trẻ cô độc bên trong ngai vàng thép.',
-    timestamp: '3 ngày trước',
-    resonances: 67,
-    sealColor: '#9A8B91',
-  },
-  {
-    id: 'whisper-seed-4',
-    author: 'Lữ khách vượt ranh giới',
-    universe: 'Hư Vô Địa Vực',
-    text: 'Rời bỏ thực tại ban đầu không phải để trốn chạy, mà để tìm kiếm những mảnh vụn ký ức mà thế giới đơn chiều đã tước đoạt khỏi chúng ta. Ở đây, ta được sống nghìn cuộc đời trong sự tĩnh lặng vô tận.',
-    timestamp: 'Kỷ nguyên vô định',
-    resonances: 88,
-    sealColor: '#D1C5CC',
-  },
-];
+export const INITIAL_WHISPERS: VoidWhisper[] = [];

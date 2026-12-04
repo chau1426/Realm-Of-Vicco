@@ -20,6 +20,9 @@ import {
   selectBackgroundAsset,
   parseBackgroundMode,
   getNextBackgroundMode,
+  shouldAdvancePlaybackClock,
+  reconcilePlayerState,
+  buildYouTubeEmbedUrl,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -290,3 +293,75 @@ test('parseBackgroundMode and getNextBackgroundMode cycle through all 4 backgrou
   assert.equal(getNextBackgroundMode('ethereal'), 'lullaby');
 });
 
+test('shouldAdvancePlaybackClock only ticks when isPlaying and YouTube playerState === 1', () => {
+  assert.equal(shouldAdvancePlaybackClock(true, 1), true);
+  assert.equal(shouldAdvancePlaybackClock(false, 1), false);
+  assert.equal(shouldAdvancePlaybackClock(true, null), false);
+  assert.equal(shouldAdvancePlaybackClock(true, -1), false); // unstarted
+  assert.equal(shouldAdvancePlaybackClock(true, 2), false); // paused
+  assert.equal(shouldAdvancePlaybackClock(true, 3), false); // buffering
+  assert.equal(shouldAdvancePlaybackClock(true, 5), false); // cued
+  assert.equal(shouldAdvancePlaybackClock(true, 0), false); // ended
+});
+
+test('reconcilePlayerState syncs paused/stopped player states accurately', () => {
+  // Playing state confirms active playback
+  assert.deepEqual(
+    reconcilePlayerState({ isPlaying: true, playerState: 1, inStartupGrace: false }),
+    { nextIsPlaying: true, shouldStopTimer: false }
+  );
+
+  // Buffering keeps play intent but freezes progress timer
+  assert.deepEqual(
+    reconcilePlayerState({ isPlaying: true, playerState: 3, inStartupGrace: false }),
+    { nextIsPlaying: true, shouldStopTimer: true }
+  );
+
+  // Paused outside grace window pauses UI & stops timer
+  assert.deepEqual(
+    reconcilePlayerState({ isPlaying: true, playerState: 2, inStartupGrace: false }),
+    { nextIsPlaying: false, shouldStopTimer: true }
+  );
+
+  // Unstarted / cued inside startup grace window preserves intent while waiting to start, timer frozen
+  assert.deepEqual(
+    reconcilePlayerState({ isPlaying: true, playerState: -1, inStartupGrace: true }),
+    { nextIsPlaying: true, shouldStopTimer: true }
+  );
+
+  // Unstarted / cued after startup grace window reverts UI to paused
+  assert.deepEqual(
+    reconcilePlayerState({ isPlaying: true, playerState: 5, inStartupGrace: false }),
+    { nextIsPlaying: false, shouldStopTimer: true }
+  );
+});
+
+test('extractPlaybackInfo parses initialDelivery, onReady, and onError events', () => {
+  const ready = extractPlaybackInfo({ event: 'onReady', info: null });
+  assert.equal(ready?.isReady, true);
+
+  const err = extractPlaybackInfo({ event: 'onError', info: 150 });
+  assert.equal(err?.errorCode, 150);
+
+  const init = extractPlaybackInfo({
+    event: 'initialDelivery',
+    info: { currentTime: 0, duration: 178, playerState: 5 },
+  });
+  assert.equal(init?.isReady, true);
+  assert.equal(init?.duration, 178);
+  assert.equal(init?.playerState, 5);
+});
+
+test('buildYouTubeEmbedUrl constructs valid enablejsapi URL with origin and mute options', () => {
+  const url = buildYouTubeEmbedUrl('kKsivrgoyDw', {
+    autoplay: false,
+    mute: true,
+    controls: true,
+    origin: 'https://example.com',
+  });
+  assert.ok(url.includes('/embed/kKsivrgoyDw?'));
+  assert.ok(url.includes('enablejsapi=1'));
+  assert.ok(url.includes('autoplay=0'));
+  assert.ok(url.includes('mute=1'));
+  assert.ok(url.includes('origin=https%3A%2F%2Fexample.com'));
+});

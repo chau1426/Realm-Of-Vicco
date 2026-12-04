@@ -196,6 +196,8 @@ export function dispatchYouTubeListening(iframeIdOrElement: string | HTMLIFrameE
     iframe.contentWindow.postMessage(
       JSON.stringify({
         event: 'listening',
+        id: iframe.id || 1,
+        channel: 'widget',
       }),
       '*'
     );
@@ -206,8 +208,7 @@ export function dispatchYouTubeListening(iframeIdOrElement: string | HTMLIFrameE
 
 /**
  * Synchronizes volume across all active sound sources:
- * - YouTube background iframe
- * - YouTube inline video iframe
+ * - Master YouTube audio iframe (hidden-youtube-audio-player)
  * - Procedural Vinyl crackle audio
  */
 export function syncAllAudioVolume(
@@ -218,20 +219,13 @@ export function syncAllAudioVolume(
   const clampedVol = Math.max(0, Math.min(1, volume));
   const volumePercent = Math.max(0, Math.min(100, Math.round(clampedVol * 100)));
 
-  const targetIframeIds = [
-    'hidden-youtube-audio-player',
-    'inline-youtube-audio-player',
-  ];
-
-  targetIframeIds.forEach((id) => {
-    if (volumePercent === 0) {
-      dispatchYouTubeCommand(id, 'mute');
-      dispatchYouTubeCommand(id, 'setVolume', [0]);
-    } else {
-      dispatchYouTubeCommand(id, 'unMute');
-      dispatchYouTubeCommand(id, 'setVolume', [volumePercent]);
-    }
-  });
+  if (volumePercent === 0) {
+    dispatchYouTubeCommand('hidden-youtube-audio-player', 'mute');
+    dispatchYouTubeCommand('hidden-youtube-audio-player', 'setVolume', [0]);
+  } else {
+    dispatchYouTubeCommand('hidden-youtube-audio-player', 'unMute');
+    dispatchYouTubeCommand('hidden-youtube-audio-player', 'setVolume', [volumePercent]);
+  }
 
   // Update vinyl crackle gain immediately
   if (realmAudio.isCrackleActive()) {

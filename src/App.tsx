@@ -21,6 +21,9 @@ import {
   isYouTubeEndedEvent,
   extractPlaybackInfo,
   decideAutoAdvanceAction,
+  shouldAdvancePlaybackClock,
+  reconcilePlayerState,
+  buildYouTubeEmbedUrl,
 } from './utils/realmLogic';
 import {
   realmAudio,
@@ -116,10 +119,14 @@ export default function App() {
   // Music Player State
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [ytPlayerState, setYtPlayerState] = useState<number | null>(null);
+  const [playbackStatus, setPlaybackStatus] = useState<
+    'idle' | 'loading' | 'playing' | 'paused' | 'buffering' | 'error'
+  >('idle');
   const [isShuffle, setIsShuffle] = useState(false);
   const [isLooping, setIsLooping] = useState(false);
   const [isAutoAdvance, setIsAutoAdvance] = useState(true);
-  const [isAdaptiveNav, setIsAdaptiveNav] = useState(true);
+  const [isAdaptiveNav, setIsAdaptiveNav] = useState(false);
   const [isVinylCrackle, setIsVinylCrackle] = useState(false);
   const [crackleVolume, setCrackleVolume] = useState(0.25);
   const [volume, setVolume] = useState(() => {
@@ -134,7 +141,24 @@ export default function App() {
   const currentTrack = TRACKS_DATA[currentTrackIndex] || TRACKS_DATA[0];
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(() => currentTrack.defaultDuration || 200);
+  const initialTrackIdRef = useRef(currentTrack.youtubeId);
   const prevTrackIdRef = useRef(currentTrack.youtubeId);
+  const isPlayingRef = useRef(isPlaying);
+  const ytPlayerStateRef = useRef<number | null>(ytPlayerState);
+  const volumeRef = useRef(volume);
+  const crackleVolumeRef = useRef(crackleVolume);
+  const currentTrackRef = useRef(currentTrack);
+  const hasHandshakeRef = useRef(false);
+  const startupGraceUntilRef = useRef(0);
+  const lastTrackSwitchAtRef = useRef(0);
+  const lastPlaybackHeartbeatRef = useRef(0);
+  const hasMountedPlaybackRef = useRef(false);
+
+  isPlayingRef.current = isPlaying;
+  ytPlayerStateRef.current = ytPlayerState;
+  volumeRef.current = volume;
+  crackleVolumeRef.current = crackleVolume;
+  currentTrackRef.current = currentTrack;
 
   // Whispers (Không Gian Hư Vô)
   const [whispers, setWhispers] = useState<VoidWhisper[]>(() => {
@@ -192,29 +216,118 @@ export default function App() {
     syncAllAudioVolume(volume, crackleVolume);
   }, [volume, crackleVolume]);
 
-  // Handle Vinyl Crackle audio toggling with intensity
+  // Handle Vinyl Crackle audio toggling with intensity (only while audio is actively playing or starting)
   useEffect(() => {
-    if (isVinylCrackle && isPlaying) {
+    if (isVinylCrackle && isPlaying && ytPlayerState !== 2 && playbackStatus !== 'error') {
       realmAudio.startVinylCrackle(crackleVolume * volume);
     } else {
       realmAudio.stopVinylCrackle();
     }
-  }, [isVinylCrackle, isPlaying, volume, crackleVolume]);
+  }, [isVinylCrackle, isPlaying, ytPlayerState, playbackStatus, volume, crackleVolume]);
 
-  // Handle Play / Pause command dispatch to YouTube iframe
+  // Unified track transition & Play/Pause command dispatch (prevents playVideo/loadVideoById race conditions)
   useEffect(() => {
-    dispatchYouTubeCommand('hidden-youtube-audio-player', isPlaying ? 'playVideo' : 'pauseVideo');
-    dispatchYouTubeCommand('inline-youtube-audio-player', isPlaying ? 'playVideo' : 'pauseVideo');
-    if (isPlaying) {
-      setTimeout(() => syncAllAudioVolume(volume, crackleVolume), 200);
-      setTimeout(() => syncAllAudioVolume(volume, crackleVolume), 800);
-    }
-  }, [isPlaying, volume, crackleVolume]);
+    const trackChanged = prevTrackIdRef.current !== currentTrack.youtubeId;
+    if (trackChanged) {
+      prevTrackIdRef.current = currentTrack.youtubeId;
+      lastTrackSwitchAtRef.current = Date.now();
+      hasMountedPlaybackRef.current = true;
+      setCurrentTime(0);
+      setDuration(currentTrack.defaultDuration || 200);
+      setYtPlayerState(null);
 
-  // Handle Adaptive Navigation: update track when navigating if enabled
+      if (isPlaying) {
+        startupGraceUntilRef.current = Date.now() + 5000;
+        setPlaybackStatus('loading');
+        dispatchYouTubeListening('hidden-youtube-audio-player');
+        dispatchYouTubeCommand('hidden-youtube-audio-player', 'loadVideoById', [
+          currentTrack.youtubeId,
+        ]);
+        dispatchYouTubeCommand('inline-youtube-audio-player', 'loadVideoById', [
+          currentTrack.youtubeId,
+        ]);
+      } else {
+        startupGraceUntilRef.current = 0;
+        setPlaybackStatus('idle');
+        dispatchYouTubeCommand('hidden-youtube-audio-player', 'cueVideoById', [
+          currentTrack.youtubeId,
+        ]);
+        dispatchYouTubeCommand('inline-youtube-audio-player', 'cueVideoById', [
+          currentTrack.youtubeId,
+        ]);
+      }
+
+      const t1 = setTimeout(() => {
+        dispatchYouTubeListening('hidden-youtube-audio-player');
+        syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current);
+      }, 300);
+      const t2 = setTimeout(() => {
+        syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current);
+      }, 850);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    }
+
+    if (!hasMountedPlaybackRef.current) {
+      hasMountedPlaybackRef.current = true;
+      return;
+    }
+
+    if (isPlaying) {
+      startupGraceUntilRef.current = Date.now() + 5000;
+      setPlaybackStatus((prev) => (prev === 'playing' ? 'playing' : 'loading'));
+      dispatchYouTubeListening('hidden-youtube-audio-player');
+      dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+      dispatchYouTubeCommand('inline-youtube-audio-player', 'playVideo');
+      const t1 = setTimeout(() => syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current), 200);
+      const t2 = setTimeout(() => syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current), 800);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
+    } else {
+      startupGraceUntilRef.current = 0;
+      setPlaybackStatus((prev) => (prev === 'error' ? 'error' : 'paused'));
+      dispatchYouTubeCommand('hidden-youtube-audio-player', 'pauseVideo');
+      dispatchYouTubeCommand('inline-youtube-audio-player', 'pauseVideo');
+    }
+  }, [currentTrack.youtubeId, currentTrack.defaultDuration, isPlaying]);
+
+  // Startup / autoplay block watchdog: if Play was clicked but YouTube never enters PLAYING/BUFFERING, stop gracefully
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (ytPlayerState === 1 || ytPlayerState === 3) return;
+
+    const watchdog = setTimeout(() => {
+      if (isPlayingRef.current && ytPlayerStateRef.current !== 1 && ytPlayerStateRef.current !== 3) {
+        setIsPlaying(false);
+        setPlaybackStatus('paused');
+      }
+    }, 6000);
+
+    return () => clearTimeout(watchdog);
+  }, [isPlaying, ytPlayerState, currentTrack.youtubeId]);
+
+  // Periodic handshake retry until YouTube IFrame API confirms listening registration
+  useEffect(() => {
+    if (hasHandshakeRef.current) return;
+    const interval = setInterval(() => {
+      if (hasHandshakeRef.current) {
+        clearInterval(interval);
+        return;
+      }
+      dispatchYouTubeListening('hidden-youtube-audio-player');
+    }, 450);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Handle Adaptive Navigation: update track when navigating if enabled (never interrupt when opening Music Room)
   const handleNavigate = (section: 'foyer' | 'multiverse' | 'music' | 'chronicles') => {
     setCurrentSection(section);
-    if (isAdaptiveNav) {
+    if (isAdaptiveNav && section !== 'music') {
       const suitedTrackIndex = getAdaptiveTrackIndex(section, TRACKS_DATA);
       setCurrentTrackIndex(suitedTrackIndex);
     }
@@ -249,11 +362,22 @@ export default function App() {
 
   // Audio Playback Handlers
   const handleTogglePlay = () => {
-    setIsPlaying((prev) => !prev);
+    setIsPlaying((prev) => {
+      const next = !prev;
+      if (next) {
+        startupGraceUntilRef.current = Date.now() + 5000;
+        setPlaybackStatus('loading');
+      } else {
+        startupGraceUntilRef.current = 0;
+        setPlaybackStatus('paused');
+      }
+      return next;
+    });
   };
 
   const handleNextTrack = () => {
     const nextIdx = getNextTrackIndex(currentTrackIndex, TRACKS_DATA.length, isShuffle);
+    startupGraceUntilRef.current = Date.now() + 5000;
     setCurrentTrackIndex(nextIdx);
     setCurrentTime(0);
     setIsPlaying(true);
@@ -262,22 +386,25 @@ export default function App() {
   const handlePrevTrack = () => {
     const prevIdx =
       (currentTrackIndex - 1 + TRACKS_DATA.length) % TRACKS_DATA.length;
+    startupGraceUntilRef.current = Date.now() + 5000;
     setCurrentTrackIndex(prevIdx);
     setCurrentTime(0);
     setIsPlaying(true);
   };
 
   const handleSelectTrack = (index: number) => {
+    startupGraceUntilRef.current = Date.now() + 5000;
     setCurrentTrackIndex(index);
     setCurrentTime(0);
     setIsPlaying(true);
   };
 
-  const handlePlayThemeSong = (youtubeId: string, title: string, artist: string) => {
+  const handlePlayThemeSong = (youtubeId: string, _title: string, _artist: string) => {
     const existingIndex = TRACKS_DATA.findIndex((t) => t.youtubeId === youtubeId);
     if (existingIndex >= 0) {
       setCurrentTrackIndex(existingIndex);
     }
+    startupGraceUntilRef.current = Date.now() + 5000;
     setCurrentTime(0);
     setIsPlaying(true);
   };
@@ -286,6 +413,7 @@ export default function App() {
   const handleSeek = (newTime: number) => {
     const clamped = Math.max(0, Math.min(duration, newTime));
     setCurrentTime(clamped);
+    lastPlaybackHeartbeatRef.current = Date.now();
     dispatchYouTubeCommand('hidden-youtube-audio-player', 'seekTo', [clamped, true]);
     dispatchYouTubeCommand('inline-youtube-audio-player', 'seekTo', [clamped, true]);
   };
@@ -327,31 +455,53 @@ export default function App() {
     }
   };
 
-  // Seamless track transitions: load new track into active iframe without remounting DOM
+
+
+  // Sync browser/OS MediaSession metadata & actions so media keys stay aligned
   useEffect(() => {
-    if (prevTrackIdRef.current !== currentTrack.youtubeId) {
-      prevTrackIdRef.current = currentTrack.youtubeId;
-      setCurrentTime(0);
-      setDuration(currentTrack.defaultDuration || 200);
-
-      const cmd = isPlaying ? 'loadVideoById' : 'cueVideoById';
-      dispatchYouTubeCommand('hidden-youtube-audio-player', cmd, [currentTrack.youtubeId]);
-      dispatchYouTubeCommand('inline-youtube-audio-player', cmd, [currentTrack.youtubeId]);
-
-      setTimeout(() => {
-        dispatchYouTubeListening('hidden-youtube-audio-player');
-        syncAllAudioVolume(volume, crackleVolume);
-      }, 350);
-      setTimeout(() => {
-        syncAllAudioVolume(volume, crackleVolume);
-      }, 950);
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: currentTrack.title,
+          artist: currentTrack.artist,
+          album: 'Realm of Vicco — Gramophone Archive',
+        });
+      }
+      navigator.mediaSession.playbackState =
+        isPlaying && ytPlayerState === 1 ? 'playing' : 'paused';
+      navigator.mediaSession.setActionHandler('play', () => setIsPlaying(true));
+      navigator.mediaSession.setActionHandler('pause', () => setIsPlaying(false));
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        const nextIdx = getNextTrackIndex(currentTrackIndex, TRACKS_DATA.length, isShuffle);
+        startupGraceUntilRef.current = Date.now() + 5000;
+        setCurrentTrackIndex(nextIdx);
+        setCurrentTime(0);
+        setIsPlaying(true);
+      });
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        const prevIdx = (currentTrackIndex - 1 + TRACKS_DATA.length) % TRACKS_DATA.length;
+        startupGraceUntilRef.current = Date.now() + 5000;
+        setCurrentTrackIndex(prevIdx);
+        setCurrentTime(0);
+        setIsPlaying(true);
+      });
+    } catch {
+      // Safe ignore if browser restricts MediaSession
     }
-  }, [currentTrack.youtubeId, isPlaying, volume, crackleVolume, currentTrack.defaultDuration]);
+  }, [currentTrack.title, currentTrack.artist, currentTrackIndex, isPlaying, ytPlayerState, isShuffle]);
 
-  // Smooth playback clock (synchronizes UI, never stops or cuts off song prematurely)
+  // Playback progress clock: ONLY runs when YouTube confirms audio is actively PLAYING (playerState === 1)
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!shouldAdvancePlaybackClock(isPlaying, ytPlayerState)) return;
     const interval = setInterval(() => {
+      // Stop advancing if YouTube stopped sending playback heartbeats for > 3.5s
+      if (
+        lastPlaybackHeartbeatRef.current > 0 &&
+        Date.now() - lastPlaybackHeartbeatRef.current > 3500
+      ) {
+        return;
+      }
       setCurrentTime((prev) => {
         if (duration > 0 && prev >= duration) {
           return duration; // wait for natural YouTube onStateChange ended event
@@ -360,12 +510,20 @@ export default function App() {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [isPlaying, duration]);
+  }, [isPlaying, ytPlayerState, duration]);
 
-  // Handle YouTube Iframe API postMessages (real timestamps & legitimate ENDED events)
+  // Handle YouTube Iframe API postMessages (real timestamps, playerState sync, & legitimate ENDED events)
   useEffect(() => {
     const handleYouTubeMessage = (event: MessageEvent) => {
       try {
+        // Ignore messages from inline preview or PortalModal iframes so they never corrupt master playback
+        const hiddenIframe = document.getElementById(
+          'hidden-youtube-audio-player'
+        ) as HTMLIFrameElement | null;
+        if (hiddenIframe?.contentWindow && event.source && event.source !== hiddenIframe.contentWindow) {
+          return;
+        }
+
         let data = event.data;
         if (typeof data === 'string') {
           try {
@@ -375,33 +533,91 @@ export default function App() {
           }
         }
 
-        // 1. Capture real timestamps and total duration emitted by YouTube API
         const pb = extractPlaybackInfo(data);
-        if (pb) {
-          if (typeof pb.currentTime === 'number') {
-            setCurrentTime(pb.currentTime);
-          }
-          if (typeof pb.duration === 'number' && pb.duration > 0) {
-            setDuration(pb.duration);
+        if (!pb) return;
+
+        hasHandshakeRef.current = true;
+
+        if (pb.isReady) {
+          syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current);
+          if (isPlayingRef.current && ytPlayerStateRef.current !== 1) {
+            if (currentTrackRef.current.youtubeId !== initialTrackIdRef.current) {
+              dispatchYouTubeCommand('hidden-youtube-audio-player', 'loadVideoById', [
+                currentTrackRef.current.youtubeId,
+              ]);
+            } else {
+              dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+            }
           }
         }
 
-        // 2. Only advance when track truly ended
+        if (pb.errorCode !== undefined) {
+          setYtPlayerState(-1);
+          setPlaybackStatus('error');
+          setIsPlaying(false);
+          return;
+        }
+
+        // Ignore stale currentTime from previous track immediately after track switch
+        const justSwitched = Date.now() - lastTrackSwitchAtRef.current < 700;
+        if (typeof pb.currentTime === 'number') {
+          if (!justSwitched || pb.currentTime < 3) {
+            setCurrentTime(pb.currentTime);
+            if (pb.playerState === 1 || ytPlayerStateRef.current === 1) {
+              lastPlaybackHeartbeatRef.current = Date.now();
+            }
+          }
+        }
+        if (typeof pb.duration === 'number' && pb.duration > 0) {
+          setDuration(pb.duration);
+        }
+
+        if (typeof pb.playerState === 'number') {
+          setYtPlayerState(pb.playerState);
+
+          if (pb.playerState === 1) {
+            lastPlaybackHeartbeatRef.current = Date.now();
+            startupGraceUntilRef.current = 0;
+            setPlaybackStatus('playing');
+          } else if (pb.playerState === 3) {
+            setPlaybackStatus('buffering');
+          } else if (pb.playerState === 0) {
+            // Handled below via isYouTubeEndedEvent
+          } else {
+            const inGrace = Date.now() < startupGraceUntilRef.current;
+            const reconciled = reconcilePlayerState({
+              isPlaying: isPlayingRef.current,
+              playerState: pb.playerState,
+              inStartupGrace: inGrace,
+            });
+            if (!reconciled.nextIsPlaying && isPlayingRef.current) {
+              setIsPlaying(false);
+              setPlaybackStatus('paused');
+            }
+          }
+        }
+
+        // Only advance when track truly ended
         if (isYouTubeEndedEvent(data)) {
           const action = decideAutoAdvanceAction(isLooping, isAutoAdvance);
           if (action === 'loop') {
+            startupGraceUntilRef.current = Date.now() + 5000;
             setCurrentTime(0);
+            setYtPlayerState(3);
+            setPlaybackStatus('loading');
             dispatchYouTubeCommand('hidden-youtube-audio-player', 'seekTo', [0, true]);
             dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
             setIsPlaying(true);
           } else if (action === 'next') {
             const nextIdx = getNextTrackIndex(currentTrackIndex, TRACKS_DATA.length, isShuffle);
+            startupGraceUntilRef.current = Date.now() + 5000;
             setCurrentTrackIndex(nextIdx);
             setCurrentTime(0);
             setIsPlaying(true);
           } else {
             // Naturally finished song without auto-advance
             setIsPlaying(false);
+            setPlaybackStatus('idle');
             setCurrentTime(0);
           }
         }
@@ -519,6 +735,7 @@ export default function App() {
             currentTime={currentTime}
             duration={duration}
             onSeek={handleSeek}
+            playbackStatus={playbackStatus}
             currentSection={currentSection}
           />
 
@@ -558,32 +775,44 @@ export default function App() {
         />
 
         {/*
-          Robust YouTube Audio Engine:
-          Placed off-screen with standard non-zero dimensions (240x160) and tiny opacity,
-          preventing modern browsers / YouTube from throttling or pausing audio.
-          Maintains persistent iframe instance across track switches via loadVideoById.
+          Persistent Master YouTube Audio Engine:
+          Kept inside the viewport with >= 200x113 dimensions and non-zero opacity (0.01) behind z-40 UI,
+          preventing modern browsers / YouTube from suspending off-screen media iframes.
+          Immutable src ensures the iframe NEVER reloads across track switches (uses loadVideoById).
         */}
         <div
-          className="fixed -bottom-48 -right-48 w-60 h-40 opacity-[0.002] pointer-events-none z-[-50] overflow-hidden"
+          className="fixed bottom-4 left-4 w-[200px] h-[113px] opacity-[0.01] pointer-events-none z-0 overflow-hidden"
           aria-hidden="true"
         >
           <iframe
             id="hidden-youtube-audio-player"
-            src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?enablejsapi=1&autoplay=0&playsinline=1&controls=0&disablekb=1&fs=0&rel=0`}
+            src={buildYouTubeEmbedUrl(initialTrackIdRef.current, {
+              autoplay: false,
+              mute: false,
+              controls: false,
+              origin: typeof window !== 'undefined' ? window.location.origin : undefined,
+            })}
             title="Realm Background Audio"
             className="w-full h-full"
             allow="autoplay; encrypted-media"
             onLoad={() => {
+              hasHandshakeRef.current = false;
               dispatchYouTubeListening('hidden-youtube-audio-player');
               setTimeout(() => {
                 dispatchYouTubeListening('hidden-youtube-audio-player');
-                syncAllAudioVolume(volume, crackleVolume);
-                if (isPlaying) {
-                  dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+                syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current);
+                if (isPlayingRef.current) {
+                  if (currentTrackRef.current.youtubeId !== initialTrackIdRef.current) {
+                    dispatchYouTubeCommand('hidden-youtube-audio-player', 'loadVideoById', [
+                      currentTrackRef.current.youtubeId,
+                    ]);
+                  } else {
+                    dispatchYouTubeCommand('hidden-youtube-audio-player', 'playVideo');
+                  }
                 }
               }, 400);
               setTimeout(() => {
-                syncAllAudioVolume(volume, crackleVolume);
+                syncAllAudioVolume(volumeRef.current, crackleVolumeRef.current);
               }, 1200);
             }}
           />

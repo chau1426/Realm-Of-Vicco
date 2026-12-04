@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
   Track,
-  getNextTrackIndex,
   getVolumePresetLabel,
   formatAudioTime,
   calcAudioProgressPercent,
+  buildYouTubeEmbedUrl,
 } from '../utils/realmLogic';
 import { VictorianCorner, VictorianDivider } from './VictorianOrnaments';
 import { realmAudio } from '../utils/audioEngine';
@@ -49,6 +49,7 @@ interface GramophonePlayerProps {
   currentTime?: number;
   duration?: number;
   onSeek?: (seconds: number) => void;
+  playbackStatus?: 'idle' | 'loading' | 'playing' | 'paused' | 'buffering' | 'error';
   currentSection: 'foyer' | 'multiverse' | 'music' | 'chronicles';
 }
 
@@ -77,11 +78,13 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
   currentTime = 0,
   duration = 200,
   onSeek,
+  playbackStatus = 'idle',
   currentSection,
 }) => {
   const [showVideoModal, setShowVideoModal] = useState(false);
   const currentTrack = tracks[currentTrackIndex] || tracks[0];
   const progressPercent = calcAudioProgressPercent(currentTime, duration);
+  const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
 
   return (
     <div id="music-room-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-24">
@@ -209,12 +212,17 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
             </p>
           </div>
 
-          {/* Optional inline video player iframe */}
+          {/* Optional inline video player iframe (muted visual companion; master audio plays uninterrupted) */}
           {showVideoModal && (
             <div className="relative aspect-video w-full rounded-lg overflow-hidden border border-[#C1A0AC]/40 bg-black">
               <iframe
                 id="inline-youtube-audio-player"
-                src={`https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?enablejsapi=1&autoplay=${isPlaying ? '1' : '0'}&playsinline=1`}
+                src={buildYouTubeEmbedUrl(currentTrack.youtubeId, {
+                  autoplay: isPlaying,
+                  mute: true,
+                  controls: true,
+                  origin,
+                })}
                 title={currentTrack.title}
                 className="w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -291,7 +299,11 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
                 {formatAudioTime(currentTime)}
               </span>
               <span className="font-serif text-[10px] text-[#C1A0AC]">
-                {isLooping
+                {playbackStatus === 'loading' || playbackStatus === 'buffering'
+                  ? '✦ Đang kết nối giai điệu...'
+                  : playbackStatus === 'error'
+                  ? '✦ Không thể phát video nhúng này — thử bài khác'
+                  : isLooping
                   ? '✦ Đang lặp lại bài hát này'
                   : isAutoAdvance
                   ? '✦ Tự động chuyển bài khi kết thúc'
