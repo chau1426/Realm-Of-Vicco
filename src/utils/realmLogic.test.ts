@@ -23,6 +23,10 @@ import {
   shouldAdvancePlaybackClock,
   reconcilePlayerState,
   buildYouTubeEmbedUrl,
+  shouldIgnoreMessageForTrack,
+  shouldHandleTrackEndedEvent,
+  getStartupRecoveryCommand,
+  decideOnErrorAction,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -365,3 +369,151 @@ test('buildYouTubeEmbedUrl constructs valid enablejsapi URL with origin and mute
   assert.ok(url.includes('mute=1'));
   assert.ok(url.includes('origin=https%3A%2F%2Fexample.com'));
 });
+
+test('extractPlaybackInfo extracts videoId and shouldIgnoreMessageForTrack rejects stale track messages', () => {
+  const info = extractPlaybackInfo({
+    event: 'infoDelivery',
+    info: {
+      currentTime: 175,
+      playerState: 0,
+      videoData: { video_id: 'kKsivrgoyDw' },
+    },
+  });
+  assert.equal(info?.videoId, 'kKsivrgoyDw');
+  assert.equal(shouldIgnoreMessageForTrack(info?.videoId, 'EO7s8AzviQI'), true);
+  assert.equal(shouldIgnoreMessageForTrack(info?.videoId, 'kKsivrgoyDw'), false);
+  assert.equal(shouldIgnoreMessageForTrack(undefined, 'EO7s8AzviQI'), false);
+});
+
+test('shouldHandleTrackEndedEvent deduplicates back-to-back ended events without double-skipping', () => {
+  const now = 10000;
+  // First ended event (e.g. infoDelivery playerState: 0) is accepted
+  assert.equal(
+    shouldHandleTrackEndedEvent({
+      isEndedEvent: true,
+      activeTrackId: 'trackA',
+      msgVideoId: 'trackA',
+      lastEndedTrackId: null,
+      lastEndedAt: 0,
+      now,
+    }),
+    true
+  );
+
+  // Duplicate onStateChange(0) 10ms later for same trackA is rejected
+  assert.equal(
+    shouldHandleTrackEndedEvent({
+      isEndedEvent: true,
+      activeTrackId: 'trackA',
+      lastEndedTrackId: 'trackA',
+      lastEndedAt: now,
+      now: now + 10,
+    }),
+    false
+  );
+
+  // Duplicate onStateChange(0) 10ms later AFTER track switched to trackB is also rejected within 1200ms cooldown
+  assert.equal(
+    shouldHandleTrackEndedEvent({
+      isEndedEvent: true,
+      activeTrackId: 'trackB',
+      lastEndedTrackId: 'trackA',
+      lastEndedAt: now,
+      now: now + 10,
+    }),
+    false
+  );
+
+  // Stale message still carrying trackA video_id after switching to trackB is rejected even later
+  assert.equal(
+    shouldHandleTrackEndedEvent({
+      isEndedEvent: true,
+      activeTrackId: 'trackB',
+      msgVideoId: 'trackA',
+      lastEndedTrackId: 'trackA',
+      lastEndedAt: now,
+      now: now + 5000,
+    }),
+    false
+  );
+
+  // Legitimate end of trackB 30s later is accepted
+  assert.equal(
+    shouldHandleTrackEndedEvent({
+      isEndedEvent: true,
+      activeTrackId: 'trackB',
+      msgVideoId: 'trackB',
+      lastEndedTrackId: 'trackA',
+      lastEndedAt: now,
+      now: now + 30000,
+    }),
+    true
+  );
+});
+
+test('getStartupRecoveryCommand kicks playVideo when loadVideoById leaves player CUED (5) or UNSTARTED (-1)', () => {
+  assert.equal(
+    getStartupRecoveryCommand({
+      isPlaying: true,
+      playerState: 5,
+      inStartupGrace: true,
+      kickCount: 0,
+    }),
+    'playVideo'
+  );
+  assert.equal(
+    getStartupRecoveryCommand({
+      isPlaying: true,
+      playerState: -1,
+      inStartupGrace: true,
+      kickCount: 1,
+    }),
+    'playVideo'
+  );
+  assert.equal(
+    getStartupRecoveryCommand({
+      isPlaying: true,
+      playerState: 5,
+      inStartupGrace: true,
+      kickCount: 2, // reached max kicks
+    }),
+    'none'
+  );
+  assert.equal(
+    getStartupRecoveryCommand({
+      isPlaying: true,
+      playerState: 2, // paused state should reconcile, not force-play
+      inStartupGrace: true,
+      kickCount: 0,
+    }),
+    'none'
+  );
+});
+
+test('decideOnErrorAction skips bounded errored tracks only during auto-advance transitions', () => {
+  assert.equal(
+    decideOnErrorAction({
+      isAutoAdvance: true,
+      isAutoTransition: true,
+      consecutiveAutoSkips: 0,
+    }),
+    'skip'
+  );
+  assert.equal(
+    decideOnErrorAction({
+      isAutoAdvance: true,
+      isAutoTransition: true,
+      consecutiveAutoSkips: 2,
+    }),
+    'stop'
+  );
+  assert.equal(
+    decideOnErrorAction({
+      isAutoAdvance: true,
+      isAutoTransition: false,
+      consecutiveAutoSkips: 0,
+    }),
+    'stop'
+  );
+});
+

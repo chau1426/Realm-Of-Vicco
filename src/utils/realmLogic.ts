@@ -294,6 +294,7 @@ export function extractPlaybackInfo(data: unknown): {
   playerState?: number;
   isReady?: boolean;
   errorCode?: number;
+  videoId?: string;
 } | null {
   if (!data || typeof data !== 'object') return null;
   const msg = data as Record<string, unknown>;
@@ -304,6 +305,7 @@ export function extractPlaybackInfo(data: unknown): {
     playerState?: number;
     isReady?: boolean;
     errorCode?: number;
+    videoId?: string;
   } = {};
 
   if (msg.event === 'onReady') {
@@ -330,6 +332,12 @@ export function extractPlaybackInfo(data: unknown): {
     if (msg.event === 'initialDelivery') {
       result.isReady = true;
     }
+    if (info.videoData && typeof info.videoData === 'object') {
+      const vd = info.videoData as Record<string, unknown>;
+      if (typeof vd.video_id === 'string' && vd.video_id.trim()) {
+        result.videoId = vd.video_id.trim();
+      }
+    }
     if (typeof info.currentTime === 'number' && !isNaN(info.currentTime)) {
       result.currentTime = info.currentTime;
     }
@@ -343,6 +351,98 @@ export function extractPlaybackInfo(data: unknown): {
   }
 
   return null;
+}
+
+/**
+ * Ignores stale postMessage payloads whose videoData.video_id belongs to a previous track
+ */
+export function shouldIgnoreMessageForTrack(
+  msgVideoId: string | undefined,
+  activeTrackId: string
+): boolean {
+  if (!msgVideoId) return false;
+  return msgVideoId !== activeTrackId;
+}
+
+/**
+ * Deduplicates back-to-back YouTube ended events (infoDelivery playerState=0 + onStateChange info=0)
+ * so finishing one song advances exactly once instead of double-skipping or thrashing loadVideoById.
+ */
+export function shouldHandleTrackEndedEvent(params: {
+  isEndedEvent: boolean;
+  activeTrackId: string;
+  msgVideoId?: string;
+  lastEndedTrackId: string | null;
+  lastEndedAt: number;
+  now: number;
+  cooldownMs?: number;
+}): boolean {
+  const {
+    isEndedEvent,
+    activeTrackId,
+    msgVideoId,
+    lastEndedTrackId,
+    lastEndedAt,
+    now,
+    cooldownMs = 2500,
+  } = params;
+
+  if (!isEndedEvent) return false;
+  if (shouldIgnoreMessageForTrack(msgVideoId, activeTrackId)) return false;
+
+  if (lastEndedTrackId === activeTrackId && now - lastEndedAt < cooldownMs) {
+    return false;
+  }
+
+  // Also guard against back-to-back duplicate onStateChange(0) immediately after track index changed
+  if (now - lastEndedAt < 1200) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Determines whether to explicitly kick playback via playVideo when loadVideoById
+ * leaves the YouTube player in CUED (5) or UNSTARTED (-1) during the startup grace window.
+ */
+export function getStartupRecoveryCommand(params: {
+  isPlaying: boolean;
+  playerState: number;
+  inStartupGrace: boolean;
+  kickCount: number;
+  maxKicks?: number;
+}): 'playVideo' | 'none' {
+  const { isPlaying, playerState, inStartupGrace, kickCount, maxKicks = 2 } = params;
+  if (!isPlaying || !inStartupGrace || kickCount >= maxKicks) {
+    return 'none';
+  }
+  if (playerState === 5 || playerState === -1) {
+    return 'playVideo';
+  }
+  return 'none';
+}
+
+/**
+ * Decides whether to auto-skip an unembeddable/errored track during automatic track transitions,
+ * capped to prevent infinite error loops.
+ */
+export function decideOnErrorAction(params: {
+  isAutoAdvance: boolean;
+  isAutoTransition: boolean;
+  consecutiveAutoSkips: number;
+  maxAutoSkips?: number;
+}): 'skip' | 'stop' {
+  const {
+    isAutoAdvance,
+    isAutoTransition,
+    consecutiveAutoSkips,
+    maxAutoSkips = 2,
+  } = params;
+  if (isAutoAdvance && isAutoTransition && consecutiveAutoSkips < maxAutoSkips) {
+    return 'skip';
+  }
+  return 'stop';
 }
 
 /**

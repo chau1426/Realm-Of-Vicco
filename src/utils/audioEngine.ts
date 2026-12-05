@@ -238,3 +238,92 @@ export function syncAllAudioVolume(
   }
 }
 
+export interface YouTubeIframePlayer {
+  playVideo?: () => void;
+  pauseVideo?: () => void;
+  stopVideo?: () => void;
+  seekTo?: (seconds: number, allowSeekAhead?: boolean) => void;
+  loadVideoById?: (videoIdOrObj: string | { videoId: string; startSeconds?: number }, startSeconds?: number) => void;
+  cueVideoById?: (videoIdOrObj: string | { videoId: string; startSeconds?: number }, startSeconds?: number) => void;
+  mute?: () => void;
+  unMute?: () => void;
+  setVolume?: (volume: number) => void;
+  getPlayerState?: () => number;
+  getCurrentTime?: () => number;
+  getDuration?: () => number;
+  getVideoData?: () => { video_id?: string; title?: string; errorCode?: string | null };
+  destroy?: () => void;
+}
+
+interface YTNamespace {
+  Player: new (
+    elementId: string,
+    options: {
+      events?: {
+        onReady?: () => void;
+        onStateChange?: (event: { data: number }) => void;
+        onError?: (event: { data: number }) => void;
+      };
+    }
+  ) => YouTubeIframePlayer;
+}
+
+let ytApiPromise: Promise<YTNamespace | null> | null = null;
+
+/**
+ * Loads https://www.youtube.com/iframe_api once so the app can attach YT.Player
+ * to the existing #hidden-youtube-audio-player iframe for synchronous state/time polling.
+ */
+export function ensureYouTubeIframeAPI(): Promise<YTNamespace | null> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve(null);
+  }
+
+  const win = window as unknown as {
+    YT?: YTNamespace;
+    onYouTubeIframeAPIReady?: () => void;
+  };
+
+  if (win.YT && typeof win.YT.Player === 'function') {
+    return Promise.resolve(win.YT);
+  }
+
+  if (ytApiPromise) {
+    return ytApiPromise;
+  }
+
+  ytApiPromise = new Promise((resolve) => {
+    const timeout = setTimeout(() => {
+      resolve(win.YT && typeof win.YT.Player === 'function' ? win.YT : null);
+    }, 6000);
+
+    const prevReady = win.onYouTubeIframeAPIReady;
+    win.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timeout);
+      if (typeof prevReady === 'function') {
+        try {
+          prevReady();
+        } catch {
+          // ignore
+        }
+      }
+      resolve(win.YT && typeof win.YT.Player === 'function' ? win.YT : null);
+    };
+
+    const existingScript = document.querySelector(
+      'script[src*="youtube.com/iframe_api"]'
+    );
+    if (!existingScript) {
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => {
+        clearTimeout(timeout);
+        resolve(null);
+      };
+      document.head.appendChild(script);
+    }
+  });
+
+  return ytApiPromise;
+}
