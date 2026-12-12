@@ -18,7 +18,7 @@ export interface Track {
   artist: string;
   youtubeUrl: string;
   youtubeId: string;
-  moodTag: 'Lullaby' | 'Abyssal' | 'Celestial' | 'Ethereal';
+  moodTag: 'Lullaby' | 'Abyssal' | 'Nocturne' | 'Ethereal';
   defaultDuration?: number;
 }
 

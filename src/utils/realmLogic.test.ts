@@ -577,19 +577,40 @@ test('UNIVERSES_DATA includes Realm Of Vicco exclusive profile and supports Unic
   assert.equal(byTag[0].id, 'realm-of-vicco');
 });
 
-test('TRACKS_DATA starts with Welcome To My World (aespa) and ends with Till We Meet Again (aespa)', () => {
-  assert.equal(TRACKS_DATA.length, 17);
+test('TRACKS_DATA has Feel My Rhythm first, Thirsty between Starry Night and Dopamine, Till We Meet Again last, and Nocturne moodTags', () => {
+  assert.equal(TRACKS_DATA.length, 19);
 
   const first = TRACKS_DATA[0];
-  assert.equal(first.title, 'Welcome To My World');
-  assert.equal(first.artist, 'aespa');
-  assert.equal(first.youtubeId, '0xdB_vo4r2c');
-  assert.equal(first.youtubeUrl, 'https://www.youtube.com/watch?v=0xdB_vo4r2c');
+  assert.equal(first.title, 'Feel My Rhythm');
+  assert.equal(first.artist, 'Red Velvet');
+  assert.equal(first.youtubeId, '77jO8zNngZY');
+  assert.equal(first.youtubeUrl, 'https://youtu.be/77jO8zNngZY?si=WqEfAnOrUM_u0-FH');
+
+  const second = TRACKS_DATA[1];
+  assert.equal(second.title, 'Welcome To My World');
+  assert.equal(second.artist, 'aespa');
+
+  const starryIdx = TRACKS_DATA.findIndex((t) => t.title === 'Starry Night');
+  const thirstyIdx = TRACKS_DATA.findIndex((t) => t.title === 'Thirsty');
+  const dopamineIdx = TRACKS_DATA.findIndex((t) => t.title === 'Dopamine');
+  assert.ok(starryIdx >= 0);
+  assert.equal(thirstyIdx, starryIdx + 1);
+  assert.equal(dopamineIdx, thirstyIdx + 1);
+  assert.equal(TRACKS_DATA[thirstyIdx].artist, 'aespa');
+  assert.equal(TRACKS_DATA[thirstyIdx].youtubeId, 'K8P_p4j9T38');
+  assert.equal(TRACKS_DATA[thirstyIdx].youtubeUrl, 'https://youtu.be/K8P_p4j9T38?si=UpGdi7VucPCgzpp2');
 
   const last = TRACKS_DATA[TRACKS_DATA.length - 1];
   assert.equal(last.title, "'Till We Meet Again");
   assert.equal(last.artist, 'aespa');
   assert.equal(last.youtubeId, 'QeTNjrmsUwc');
+
+  // Verify Celestial was completely replaced by Nocturne
+  assert.equal(TRACKS_DATA.some((t) => (t.moodTag as string) === 'Celestial'), false);
+  for (const title of ['Imaginary Friend', 'The Chase', 'Anywhere But Home']) {
+    const track = TRACKS_DATA.find((t) => t.title === title);
+    assert.equal(track?.moodTag, 'Nocturne');
+  }
 
   // Ensure all IDs and youtubeIds are unique
   assert.equal(new Set(TRACKS_DATA.map((t) => t.id)).size, TRACKS_DATA.length);
