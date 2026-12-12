@@ -27,9 +27,11 @@ import {
   shouldHandleTrackEndedEvent,
   getStartupRecoveryCommand,
   decideOnErrorAction,
+  pickRandomUniverse,
   UniverseProfile,
   Track,
 } from './realmLogic';
+import { UNIVERSES_DATA } from '../data/universeData';
 
 const mockUniverses: UniverseProfile[] = [
   {
@@ -516,4 +518,64 @@ test('decideOnErrorAction skips bounded errored tracks only during auto-advance 
     'stop'
   );
 });
+
+test('pickRandomUniverse selects a valid UniverseProfile and avoids immediate repeat when possible', () => {
+  assert.equal(pickRandomUniverse([]), null);
+  assert.equal(pickRandomUniverse([mockUniverses[0]])?.id, '1');
+
+  // Deterministic selection across full list
+  assert.equal(pickRandomUniverse(mockUniverses, null, () => 0.0)?.id, '1');
+  assert.equal(pickRandomUniverse(mockUniverses, null, () => 0.5)?.id, '2');
+  assert.equal(pickRandomUniverse(mockUniverses, null, () => 0.99)?.id, '3');
+
+  // Excluding '1' picks from ['2', '3']
+  assert.equal(pickRandomUniverse(mockUniverses, '1', () => 0.0)?.id, '2');
+  assert.equal(pickRandomUniverse(mockUniverses, '1', () => 0.9)?.id, '3');
+
+  // Non-finite or out-of-range rng values safely clamp
+  assert.equal(pickRandomUniverse(mockUniverses, null, () => NaN)?.id, '1');
+  assert.equal(pickRandomUniverse(mockUniverses, null, () => 5)?.id, '3');
+});
+
+test('UNIVERSES_DATA includes Realm Of Vicco exclusive profile and supports Unicode monospace search & tag filters', () => {
+  const vicco = UNIVERSES_DATA.find((u) => u.id === 'realm-of-vicco');
+  assert.ok(vicco, 'realm-of-vicco profile must exist in UNIVERSES_DATA');
+  assert.equal(vicco.name, '𝚁𝚎𝚊𝚕𝚖 𝙾𝚏 𝚅𝚒𝚌𝚌𝚘 - Where beauty and chaos interwined');
+  assert.equal(vicco.category, 'exclusive');
+  assert.equal(vicco.categoryLabel, 'Vũ Trụ Độc Quyền');
+  assert.equal(vicco.imageUrl, '/assets/aistudio/realm_of_vicco_8eee8570');
+  assert.equal(vicco.youtubeId, 'LzGX8t_Hijk');
+  assert.equal(vicco.themeSongUrl, 'https://youtu.be/LzGX8t_Hijk?si=O2ox7KpmC20UDcK0');
+  assert.equal(
+    vicco.teleportUrl,
+    'https://aistudio.google.com/app/prompts?state=%7B%22ids%22%3A%5B%221n3izxVRL56-SSQ42EAFO2EbZiz6nSmen%22%5D%2C%22action%22%3A%22open%22%2C%22userId%22%3A%22104716956932586584531%22%2C%22resourceKeys%22%3A%7B%7D%7D&usp=drive_link'
+  );
+  assert.deepEqual(vicco.tags, [
+    '#Openworld',
+    '#Cóplotẩn',
+    '#Fantasy',
+    '#Liminalspace',
+    '#Cosmichorror',
+    '#Bodyhorror',
+    '#Sinhtồn',
+    '#Bíẩn',
+    '#Giảiđố',
+    '#Chủnghĩahiệnsinh',
+    '#Usercóthểthuộcbấtkìgiớitínhnào',
+    '#Chủnghĩasiêuthực',
+  ]);
+  assert.equal(vicco.description.split('\n\n').filter((p) => p.trim()).length, 4);
+
+  // Searching plain text matches mathematical monospace 𝚁𝚎𝚊𝚕𝚖 𝙾𝚏 𝚅𝚒𝚌𝚌𝚘
+  const byName = filterUniverses(UNIVERSES_DATA, 'realm of vicco', null, 'exclusive');
+  assert.equal(byName.length, 1);
+  assert.equal(byName[0].id, 'realm-of-vicco');
+
+  // Filtering by unique tags matches Realm Of Vicco
+  const byTag = filterUniverses(UNIVERSES_DATA, '', '#Liminalspace', 'all');
+  assert.equal(byTag.length, 1);
+  assert.equal(byTag[0].id, 'realm-of-vicco');
+});
+
+
 

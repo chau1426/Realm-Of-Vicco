@@ -595,3 +595,27 @@ export function selectBackgroundAsset<T extends { desktop: string; mobile: strin
   const modeAssets = assets[mode] ?? assets.lullaby;
   return orientation === 'landscape' ? modeAssets.desktop : modeAssets.mobile;
 }
+
+/**
+ * Picks a random UniverseProfile from the provided list, avoiding immediate repetition
+ * of `excludeId` when multiple universes are available.
+ */
+export function pickRandomUniverse(
+  universes: UniverseProfile[],
+  excludeId?: string | null,
+  rng: () => number = Math.random
+): UniverseProfile | null {
+  if (universes.length === 0) return null;
+  if (universes.length === 1) return universes[0];
+
+  const pool = excludeId
+    ? universes.filter((u) => u.id !== excludeId)
+    : universes;
+  const candidates = pool.length > 0 ? pool : universes;
+
+  const raw = rng();
+  const safeRng = Number.isFinite(raw) ? Math.max(0, Math.min(0.9999999, raw)) : 0;
+  const index = Math.floor(safeRng * candidates.length);
+  return candidates[index] || candidates[0];
+}
+

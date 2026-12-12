@@ -124,6 +124,39 @@ Giấc mơ Mỹ đang ở ngay trước mắt bạn. Vô số cơ hội, thảm 
       'https://aistudio.google.com/app/u/2/prompts/1neOq6xJIuPxhjyONzmB-G-dCdhaQh9el',
     keyLabel: 'Chìa Khóa Đại Lộ Danh Vọng',
   },
+  {
+    id: 'realm-of-vicco',
+    name: '𝚁𝚎𝚊𝚕𝚖 𝙾𝚏 𝚅𝚒𝚌𝚌𝚘 - Where beauty and chaos interwined',
+    category: 'exclusive',
+    categoryLabel: 'Vũ Trụ Độc Quyền',
+    tags: [
+      '#Openworld',
+      '#Cóplotẩn',
+      '#Fantasy',
+      '#Liminalspace',
+      '#Cosmichorror',
+      '#Bodyhorror',
+      '#Sinhtồn',
+      '#Bíẩn',
+      '#Giảiđố',
+      '#Chủnghĩahiệnsinh',
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+      '#Chủnghĩasiêuthực',
+    ],
+    imageUrl: '/assets/aistudio/realm_of_vicco_8eee8570',
+    description: `Realm Of Vicco, hay Địa Vực Của Vicco, là một không gian nằm ngoài thực tại và ảo mộng. Không ai biết không gian ấy xuất hiện từ khi nào, chỉ biết có 1 số người tự nhận bản thân đã trở về từ 1 nơi được gọi là Realm Of Vicco và kể về trải nghiệm ở nơi ấy.
+
+Họ kể về những khu rừng nhiệm màu, những sinh vật đẹp đẽ và những món đồ kì diệu. Trải nghiệm của mỗi người đều khác nhau nhưng tựu chung lại, ai cũng đều nhận được 1 chiếc nơ có màu bản thân yêu thích và có thể dễ dàng bắt gặp những bầy thiên nga xinh đẹp ở nhiều khu vực trong Địa Vực. Vô số câu chuyện được đăng tải trên các diễn đàn ẩn danh không rõ thật giả, cũng chẳng ai chứng minh được những câu chuyện ấy có bao nhiêu phần là sự thật. Bên cạnh những người dè bỉu không tin, vẫn có những người thực sự tin vào những dòng chữ vô tri mà chẳng cần bằng chứng như thế.
+
+Có người thì cho rằng đây là hiện tượng sai lệch ký ức tập thể. Cũng có thể lắm chứ. Có người từng bình luận: "Thế con những người chọn ở lại Địa Vực thì sao? Đã có ai từng nhìn thấy con người không mang danh phận 'du khách' hoặc không mang theo nơ ở đó hay chưa?" Dưới những bình luận như vậy là vô số giả thuyết của cư dân mạng nhưng không ai thực sự biết số phận của những người chọn ở lại ra sao. Có lẽ họ đã sống rất hạnh phúc và vô lo chăng? Dù sao cũng chẳng có deadline, chẳng phải lo cơm áo gạo tiền cơ mà.
+
+Còn bạn thì sao? Bạn có muốn thử tự mình kiểm chứng xem Địa Vực có tồn tại hay không nào? Đó sẽ là 1 trải nghiệm đáng nhớ đấy, tuy nhiên không ai dám chắc rằng bạn sẽ an toàn tuyệt đối đâu. Hãy chuẩn bị tâm lý thật vững vàng nhé, các du khách hiếu kì ơi.`,
+    themeSongUrl: 'https://youtu.be/LzGX8t_Hijk?si=O2ox7KpmC20UDcK0',
+    youtubeId: 'LzGX8t_Hijk',
+    teleportUrl:
+      'https://aistudio.google.com/app/prompts?state=%7B%22ids%22%3A%5B%221n3izxVRL56-SSQ42EAFO2EbZiz6nSmen%22%5D%2C%22action%22%3A%22open%22%2C%22userId%22%3A%22104716956932586584531%22%2C%22resourceKeys%22%3A%7B%7D%7D&usp=drive_link',
+    keyLabel: 'Chìa Khóa Địa Vực Vicco',
+  },
 ];
 
 export const TRACKS_DATA: Track[] = [

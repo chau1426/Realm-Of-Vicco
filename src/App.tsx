@@ -28,6 +28,7 @@ import {
   shouldHandleTrackEndedEvent,
   getStartupRecoveryCommand,
   decideOnErrorAction,
+  pickRandomUniverse,
 } from './utils/realmLogic';
 import {
   realmAudio,
@@ -149,6 +150,7 @@ export default function App() {
   const [duration, setDuration] = useState(() => currentTrack.defaultDuration || 200);
   const initialTrackIdRef = useRef(currentTrack.youtubeId);
   const prevTrackIdRef = useRef(currentTrack.youtubeId);
+  const lastRandomUniverseIdRef = useRef<string | null>(null);
   const currentTrackIndexRef = useRef(currentTrackIndex);
   const isPlayingRef = useRef(isPlaying);
   const isShuffleRef = useRef(isShuffle);
@@ -552,6 +554,15 @@ export default function App() {
     const universe = UNIVERSES_DATA.find((u) => u.id === universeId);
     if (universe) {
       handleOpenUniverse(universe);
+    }
+  };
+
+  // Pick and open a random UniverseProfile from UNIVERSES_DATA
+  const handleOpenRandomUniverse = () => {
+    const chosen = pickRandomUniverse(UNIVERSES_DATA, lastRandomUniverseIdRef.current);
+    if (chosen) {
+      lastRandomUniverseIdRef.current = chosen.id;
+      handleOpenUniverse(chosen);
     }
   };
 
@@ -977,6 +988,7 @@ export default function App() {
             onOpenMusicRoom={() => handleNavigate('music')}
             onSelectKeyUniverse={handleSelectKeyUniverse}
             onNavigateToVoid={() => handleNavigate('chronicles')}
+            onOpenRandomUniverse={handleOpenRandomUniverse}
           />
 
           <VictorianDivider className="max-w-2xl mx-auto" />

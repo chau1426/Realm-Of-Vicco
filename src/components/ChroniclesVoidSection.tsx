@@ -28,6 +28,7 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
     '𝐓𝐖𝐈𝐒𝐓𝐄𝐃 𝐖𝐎𝐍𝐃𝐄𝐑𝐋𝐀𝐍𝐃 𝐎𝐏𝐄𝐍 𝐖𝐎𝐑𝐋𝐃',
     '𝐌𝐎𝐃𝐄𝐋𝐈𝐍𝐆 𝐈𝐍𝐃𝐔𝐒𝐓𝐑𝐘 𝐎𝐖',
     '𝐇𝐎𝐋𝐋𝐘𝐖𝐎𝐎𝐃 𝐃𝐑𝐄𝐀𝐌 𝐎𝐖',
+    '𝚁𝚎𝚊𝚕𝚖 𝙾𝚏 𝚅𝚒𝚌𝚌𝚘',
   ];
 
   const handleSubmitWhisper = (e: React.FormEvent) => {
@@ -213,6 +214,7 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
               <option value="TWISTED">Twisted Wonderland</option>
               <option value="MODELING">OW Người Mẫu</option>
               <option value="HOLLYWOOD">OW Giấc Mơ Hollywood</option>
+              <option value="VICCO">Realm Of Vicco</option>
               <option value="Hư Vô">Hư Vô Địa Vực</option>
             </select>
           </div>

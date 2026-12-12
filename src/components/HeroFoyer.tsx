@@ -7,6 +7,7 @@ interface HeroFoyerProps {
   onOpenMusicRoom: () => void;
   onSelectKeyUniverse: (universeId: string) => void;
   onNavigateToVoid: () => void;
+  onOpenRandomUniverse: () => void;
 }
 
 export const HeroFoyer: React.FC<HeroFoyerProps> = ({
@@ -14,6 +15,7 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
   onOpenMusicRoom,
   onSelectKeyUniverse,
   onNavigateToVoid,
+  onOpenRandomUniverse,
 }) => {
   const signatureKeys = [
     {
@@ -83,11 +85,12 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
 
         <VictorianDivider className="w-64 max-w-full my-6" />
 
-        {/* Two Primary Navigation Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-5 my-6">
+        {/* Primary Navigation & Random Universe Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5 my-6">
           <button
+            type="button"
             onClick={onNavigateToMultiverse}
-            className="group relative px-8 py-3.5 rounded-lg border border-[#C1A0AC] bg-[#16131F]/90 text-[#F0D9E4] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:bg-[#C1A0AC] hover:text-[#16131F] hover:shadow-[0_0_24px_rgba(193,160,172,0.45)] flex items-center gap-3 cursor-pointer"
+            className="group relative px-7 sm:px-8 py-3.5 rounded-lg border border-[#C1A0AC] bg-[#16131F]/90 text-[#F0D9E4] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:bg-[#C1A0AC] hover:text-[#16131F] hover:shadow-[0_0_24px_rgba(193,160,172,0.45)] flex items-center gap-3 cursor-pointer whitespace-nowrap"
           >
             {/* Portal gateway icon that gently shudders and shifts color on hover */}
             <PortalGatewayIcon
@@ -99,8 +102,20 @@ export const HeroFoyer: React.FC<HeroFoyerProps> = ({
           </button>
 
           <button
+            type="button"
+            onClick={onOpenRandomUniverse}
+            className="group relative px-7 sm:px-8 py-3.5 rounded-lg border border-[#C1A0AC]/60 bg-[#16131F]/90 text-[#F0D9E4] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:border-[#F0D9E4] hover:bg-[#C1A0AC]/20 hover:shadow-[0_0_22px_rgba(240,217,228,0.3)] flex items-center gap-3 cursor-pointer whitespace-nowrap"
+            title="Để Địa Vực chọn và mở ngẫu nhiên một cánh cổng vũ trụ cho bạn"
+          >
+            <Sparkles size={18} className="text-[#C1A0AC] group-hover:rotate-12 group-hover:text-[#F0D9E4] transition-all duration-500" />
+            <span className="font-serif font-semibold">VŨ TRỤ NGẪU NHIÊN</span>
+            <span className="text-xs opacity-70 font-sans tracking-normal text-[#C1A0AC] group-hover:text-[#F0D9E4]">✦</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenMusicRoom}
-            className="group relative px-8 py-3.5 rounded-lg border border-[#9A8B91]/50 bg-[#16131F]/90 text-[#D1C5CC] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:border-[#F0D9E4] hover:text-[#F0D9E4] hover:shadow-[0_0_20px_rgba(240,217,228,0.25)] flex items-center gap-3 cursor-pointer"
+            className="group relative px-7 sm:px-8 py-3.5 rounded-lg border border-[#9A8B91]/50 bg-[#16131F]/90 text-[#D1C5CC] text-sm font-medium tracking-wider uppercase transition-all duration-300 hover:border-[#F0D9E4] hover:text-[#F0D9E4] hover:shadow-[0_0_20px_rgba(240,217,228,0.25)] flex items-center gap-3 cursor-pointer whitespace-nowrap"
           >
             <Disc3 size={18} className="text-[#C1A0AC] group-hover:rotate-90 group-hover:text-[#F0D9E4] transition-all duration-500" />
             <span className="font-serif font-semibold">PHÒNG NHẠC</span>
