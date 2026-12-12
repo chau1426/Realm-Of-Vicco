@@ -572,12 +572,12 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
         </div>
       </div>
 
-      {/* Complete 16-Song Playlist Library Table */}
+      {/* Complete Playlist Library Table */}
       <div className="mt-12 bg-[#16131F]/90 border border-[#9A8B91]/30 rounded-xl overflow-hidden shadow-xl">
         <div className="p-4 sm:p-6 border-b border-[#9A8B91]/25 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-playfair text-lg font-bold text-[#F0D9E4]">
-              Danh Mục 16 Bản Nhạc Lưu Trữ
+              Danh Mục {tracks.length} Bản Nhạc Lưu Trữ
             </span>
             <span className="text-xs text-[#9A8B91] font-mono">({tracks.length} tracks)</span>
           </div>

@@ -31,7 +31,7 @@ import {
   UniverseProfile,
   Track,
 } from './realmLogic';
-import { UNIVERSES_DATA } from '../data/universeData';
+import { UNIVERSES_DATA, TRACKS_DATA } from '../data/universeData';
 
 const mockUniverses: UniverseProfile[] = [
   {
@@ -576,6 +576,26 @@ test('UNIVERSES_DATA includes Realm Of Vicco exclusive profile and supports Unic
   assert.equal(byTag.length, 1);
   assert.equal(byTag[0].id, 'realm-of-vicco');
 });
+
+test('TRACKS_DATA starts with Welcome To My World (aespa) and ends with Till We Meet Again (aespa)', () => {
+  assert.equal(TRACKS_DATA.length, 17);
+
+  const first = TRACKS_DATA[0];
+  assert.equal(first.title, 'Welcome To My World');
+  assert.equal(first.artist, 'aespa');
+  assert.equal(first.youtubeId, '0xdB_vo4r2c');
+  assert.equal(first.youtubeUrl, 'https://www.youtube.com/watch?v=0xdB_vo4r2c');
+
+  const last = TRACKS_DATA[TRACKS_DATA.length - 1];
+  assert.equal(last.title, "'Till We Meet Again");
+  assert.equal(last.artist, 'aespa');
+  assert.equal(last.youtubeId, 'QeTNjrmsUwc');
+
+  // Ensure all IDs and youtubeIds are unique
+  assert.equal(new Set(TRACKS_DATA.map((t) => t.id)).size, TRACKS_DATA.length);
+  assert.equal(new Set(TRACKS_DATA.map((t) => t.youtubeId)).size, TRACKS_DATA.length);
+});
+
 
 
 
