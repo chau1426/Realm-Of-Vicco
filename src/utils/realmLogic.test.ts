@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   filterUniverses,
+  filterTracks,
+  getTrackGenreCounts,
   getNextTrackIndex,
   getAdaptiveTrackIndex,
   validateWhisper,
@@ -615,6 +617,45 @@ test('TRACKS_DATA has Feel My Rhythm first, Thirsty between Starry Night and Dop
   // Ensure all IDs and youtubeIds are unique
   assert.equal(new Set(TRACKS_DATA.map((t) => t.id)).size, TRACKS_DATA.length);
   assert.equal(new Set(TRACKS_DATA.map((t) => t.youtubeId)).size, TRACKS_DATA.length);
+});
+
+test('filterTracks filters by genre, search query, and preserves originalIndex', () => {
+  const all = filterTracks(TRACKS_DATA, 'all', '');
+  assert.equal(all.length, 19);
+  assert.equal(all[0].originalIndex, 0);
+  assert.equal(all[18].originalIndex, 18);
+
+  const nocturne = filterTracks(TRACKS_DATA, 'Nocturne', '');
+  assert.deepEqual(
+    nocturne.map((item) => item.track.title),
+    ['Imaginary Friend', 'Thirsty', 'The Chase', 'Anywhere But Home']
+  );
+  // Thirsty is at originalIndex 8 (#09) in TRACKS_DATA
+  const thirstyItem = nocturne.find((item) => item.track.title === 'Thirsty');
+  assert.equal(thirstyItem?.originalIndex, 8);
+
+  // Combined genre + artist search
+  const aespaNocturne = filterTracks(TRACKS_DATA, 'Nocturne', 'aespa');
+  assert.equal(aespaNocturne.length, 1);
+  assert.equal(aespaNocturne[0].track.title, 'Thirsty');
+  assert.equal(aespaNocturne[0].originalIndex, 8);
+
+  // Search by genre name under 'all'
+  const byGenreText = filterTracks(TRACKS_DATA, 'all', 'abyssal');
+  assert.equal(byGenreText.length, 4);
+
+  // Non-matching query returns empty array
+  assert.equal(filterTracks(TRACKS_DATA, 'all', 'nonexistent_track_xyz').length, 0);
+});
+
+test('getTrackGenreCounts sums tracks accurately per genre', () => {
+  const counts = getTrackGenreCounts(TRACKS_DATA);
+  assert.equal(counts.all, 19);
+  assert.equal(counts.Lullaby, 6);
+  assert.equal(counts.Abyssal, 4);
+  assert.equal(counts.Nocturne, 4);
+  assert.equal(counts.Ethereal, 5);
+  assert.equal(counts.Lullaby + counts.Abyssal + counts.Nocturne + counts.Ethereal, counts.all);
 });
 
 

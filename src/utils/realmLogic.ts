@@ -12,14 +12,35 @@ export interface UniverseProfile {
   keyLabel?: string;
 }
 
+export type TrackMoodTag = 'Lullaby' | 'Abyssal' | 'Nocturne' | 'Ethereal';
+
+export const TRACK_GENRES: readonly TrackMoodTag[] = [
+  'Lullaby',
+  'Abyssal',
+  'Nocturne',
+  'Ethereal',
+] as const;
+
+export const TRACK_GENRE_DESCRIPTIONS: Record<TrackMoodTag, string> = {
+  Lullaby: 'Ru êm, mộng mị & hoài niệm',
+  Abyssal: 'U tối, ma mị & sâu thẳm',
+  Nocturne: 'Đêm trường, huyền ảo & nội tâm',
+  Ethereal: 'Thanh thoát, cổ điển & bay bổng',
+};
+
 export interface Track {
   id: string;
   title: string;
   artist: string;
   youtubeUrl: string;
   youtubeId: string;
-  moodTag: 'Lullaby' | 'Abyssal' | 'Nocturne' | 'Ethereal';
+  moodTag: TrackMoodTag;
   defaultDuration?: number;
+}
+
+export interface IndexedTrack {
+  track: Track;
+  originalIndex: number;
 }
 
 export interface VoidWhisper {
@@ -84,6 +105,60 @@ export function filterUniverses(
 
     return true;
   });
+}
+
+/**
+ * Filter playlist tracks by genre (moodTag) and search query (title, artist, or genre),
+ * preserving each track's original index in the master playlist for accurate playback selection.
+ */
+export function filterTracks(
+  tracks: Track[],
+  selectedGenre: 'all' | TrackMoodTag,
+  searchQuery: string
+): IndexedTrack[] {
+  const normalizedQuery = normalizeSearchString(searchQuery);
+
+  return tracks
+    .map((track, originalIndex) => ({ track, originalIndex }))
+    .filter(({ track }) => {
+      if (selectedGenre !== 'all' && track.moodTag !== selectedGenre) {
+        return false;
+      }
+
+      if (normalizedQuery) {
+        const normTitle = normalizeSearchString(track.title);
+        const normArtist = normalizeSearchString(track.artist);
+        const normMood = normalizeSearchString(track.moodTag);
+        return (
+          normTitle.includes(normalizedQuery) ||
+          normArtist.includes(normalizedQuery) ||
+          normMood.includes(normalizedQuery)
+        );
+      }
+
+      return true;
+    });
+}
+
+/**
+ * Computes track counts for 'all' and each TrackMoodTag genre.
+ */
+export function getTrackGenreCounts(
+  tracks: Track[]
+): Record<'all' | TrackMoodTag, number> {
+  const counts: Record<'all' | TrackMoodTag, number> = {
+    all: tracks.length,
+    Lullaby: 0,
+    Abyssal: 0,
+    Nocturne: 0,
+    Ethereal: 0,
+  };
+
+  for (const track of tracks) {
+    counts[track.moodTag] += 1;
+  }
+
+  return counts;
 }
 
 /**

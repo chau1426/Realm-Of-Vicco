@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Track,
+  TrackMoodTag,
+  TRACK_GENRES,
+  TRACK_GENRE_DESCRIPTIONS,
+  filterTracks,
+  getTrackGenreCounts,
   getVolumePresetLabel,
   formatAudioTime,
   calcAudioProgressPercent,
@@ -22,6 +27,8 @@ import {
   ExternalLink,
   Disc3,
   Sparkles,
+  Search,
+  X,
 } from 'lucide-react';
 
 interface GramophonePlayerProps {
@@ -82,9 +89,23 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
   currentSection,
 }) => {
   const [showVideoModal, setShowVideoModal] = useState(false);
+  const [selectedGenre, setSelectedGenre] = useState<'all' | TrackMoodTag>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const currentTrack = tracks[currentTrackIndex] || tracks[0];
   const progressPercent = calcAudioProgressPercent(currentTime, duration);
   const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
+
+  const genreCounts = useMemo(() => getTrackGenreCounts(tracks), [tracks]);
+  const filteredTracks = useMemo(
+    () => filterTracks(tracks, selectedGenre, searchQuery),
+    [tracks, selectedGenre, searchQuery]
+  );
+  const isFiltered = selectedGenre !== 'all' || searchQuery.trim().length > 0;
+
+  const handleResetFilters = () => {
+    setSelectedGenre('all');
+    setSearchQuery('');
+  };
 
   return (
     <div id="music-room-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto scroll-mt-24">
@@ -574,72 +595,195 @@ export const GramophonePlayer: React.FC<GramophonePlayerProps> = ({
 
       {/* Complete Playlist Library Table */}
       <div className="mt-12 bg-[#16131F]/90 border border-[#9A8B91]/30 rounded-xl overflow-hidden shadow-xl">
-        <div className="p-4 sm:p-6 border-b border-[#9A8B91]/25 flex items-center justify-between">
+        <div className="p-4 sm:p-6 border-b border-[#9A8B91]/25 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="font-playfair text-lg font-bold text-[#F0D9E4]">
               Danh Mục {tracks.length} Bản Nhạc Lưu Trữ
             </span>
-            <span className="text-xs text-[#9A8B91] font-mono">({tracks.length} tracks)</span>
+            <span className="text-xs text-[#9A8B91] font-mono tabular-nums">
+              ({isFiltered ? `${filteredTracks.length}/${tracks.length}` : tracks.length} tracks)
+            </span>
           </div>
           <span className="text-xs text-[#C1A0AC] font-serif hidden sm:inline">
             Tự động phát tiếp khi kết thúc
           </span>
         </div>
 
-        <div className="divide-y divide-[#9A8B91]/15 max-h-96 overflow-y-auto">
-          {tracks.map((track, idx) => {
-            const isCurrent = idx === currentTrackIndex;
-            return (
-              <div
-                key={track.id}
-                onClick={() => onSelectTrack(idx)}
-                className={`flex items-center justify-between px-4 sm:px-6 py-3.5 transition-colors cursor-pointer ${
-                  isCurrent
-                    ? 'bg-[#C1A0AC]/20 text-[#F0D9E4]'
-                    : 'hover:bg-[#C1A0AC]/5 text-[#D1C5CC]'
+        {/* Genre Filter & Search Toolbar */}
+        <div className="px-4 sm:px-6 py-4 border-b border-[#9A8B91]/20 bg-[#110e19]/60 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            {/* Genre Segmented Filter Buttons */}
+            <div
+              role="group"
+              aria-label="Bộ lọc thể loại nhạc"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedGenre('all')}
+                aria-pressed={selectedGenre === 'all'}
+                className={`px-3.5 py-2 rounded-lg text-xs font-serif tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1A0AC] tabular-nums ${
+                  selectedGenre === 'all'
+                    ? 'bg-[#C1A0AC] text-[#16131F] font-semibold shadow-sm'
+                    : 'bg-[#16131F]/80 border border-[#9A8B91]/25 text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC]/50'
                 }`}
               >
-                <div className="flex items-center gap-4 min-w-0">
-                  <span className="font-mono text-xs text-[#9A8B91] w-6 shrink-0">
-                    {isCurrent && isPlaying ? (
-                      <span className="text-[#F0D9E4] animate-pulse">▶</span>
-                    ) : (
-                      (idx + 1).toString().padStart(2, '0')
-                    )}
-                  </span>
+                Tất Cả ({genreCounts.all})
+              </button>
 
-                  <div className="min-w-0">
-                    <h4
-                      className={`font-serif text-sm truncate ${
-                        isCurrent ? 'font-bold text-[#F0D9E4]' : 'text-[#D1C5CC]'
-                      }`}
+              {TRACK_GENRES.map((genre) => {
+                const isActive = selectedGenre === genre;
+                return (
+                  <button
+                    key={genre}
+                    type="button"
+                    onClick={() => setSelectedGenre(genre)}
+                    aria-pressed={isActive}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-serif tracking-wide transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C1A0AC] tabular-nums ${
+                      isActive
+                        ? 'bg-[#C1A0AC] text-[#16131F] font-semibold shadow-sm'
+                        : 'bg-[#16131F]/80 border border-[#9A8B91]/25 text-[#D1C5CC] hover:text-[#F0D9E4] hover:border-[#C1A0AC]/50'
+                    }`}
+                  >
+                    {genre} ({genreCounts[genre]})
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Search Input */}
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search
+                size={15}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A8B91] pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Tìm kiếm bài hát theo tên, nghệ sĩ hoặc thể loại"
+                placeholder="Tìm tên bài hát, nghệ sĩ, chủ đề..."
+                className="w-full pl-9 pr-9 py-2 rounded-lg bg-[#16131F] border border-[#9A8B91]/30 text-xs sm:text-sm text-[#F0D9E4] placeholder-[#9A8B91]/70 focus:outline-none focus:border-[#C1A0AC] focus:ring-1 focus:ring-[#C1A0AC] font-lora transition-colors"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Xóa tìm kiếm"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#9A8B91] hover:text-[#F0D9E4] cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Active Genre / Filter Status Line */}
+          {isFiltered && (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#9A8B91]">
+              <div className="font-lora italic">
+                {selectedGenre !== 'all' ? (
+                  <>
+                    <span className="font-serif not-italic text-[#C1A0AC] font-medium">
+                      {selectedGenre}
+                    </span>
+                    <span aria-hidden="true"> · </span>
+                    <span>{TRACK_GENRE_DESCRIPTIONS[selectedGenre]}</span>
+                    <span aria-hidden="true"> · </span>
+                  </>
+                ) : null}
+                <span className="font-mono not-italic tabular-nums text-[#D1C5CC]">
+                  Hiển thị {filteredTracks.length} / {tracks.length} bản nhạc
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="text-xs font-serif text-[#C1A0AC] hover:text-[#F0D9E4] underline decoration-[#C1A0AC]/40 cursor-pointer whitespace-nowrap"
+              >
+                Xóa bộ lọc
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="divide-y divide-[#9A8B91]/15 max-h-96 overflow-y-auto">
+          {filteredTracks.length === 0 ? (
+            <div className="px-6 py-12 text-center space-y-3">
+              <p className="font-serif text-sm text-[#D1C5CC]">
+                Không tìm thấy bản nhạc phù hợp với bộ lọc hiện tại.
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="px-4 py-2 rounded-lg border border-[#C1A0AC]/50 text-xs font-serif text-[#F0D9E4] hover:bg-[#C1A0AC]/15 transition-colors cursor-pointer"
+              >
+                Hiển thị tất cả bản nhạc
+              </button>
+            </div>
+          ) : (
+            filteredTracks.map(({ track, originalIndex }) => {
+              const isCurrent = originalIndex === currentTrackIndex;
+              return (
+                <div
+                  key={track.id}
+                  className={`flex items-center justify-between px-4 sm:px-6 transition-colors ${
+                    isCurrent
+                      ? 'bg-[#C1A0AC]/20 text-[#F0D9E4]'
+                      : 'hover:bg-[#C1A0AC]/5 text-[#D1C5CC]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectTrack(originalIndex)}
+                    className="flex-1 flex items-center gap-4 min-w-0 py-3.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C1A0AC] rounded"
+                  >
+                    <span className="font-mono text-xs text-[#9A8B91] w-6 shrink-0 tabular-nums">
+                      {isCurrent && isPlaying ? (
+                        <span className="text-[#F0D9E4] animate-pulse">▶</span>
+                      ) : (
+                        (originalIndex + 1).toString().padStart(2, '0')
+                      )}
+                    </span>
+
+                    <div className="min-w-0">
+                      <h4
+                        className={`font-serif text-sm truncate ${
+                          isCurrent ? 'font-bold text-[#F0D9E4]' : 'text-[#D1C5CC]'
+                        }`}
+                      >
+                        {track.title}
+                      </h4>
+                      <p className="text-xs text-[#9A8B91] font-lora italic truncate">
+                        <span>{track.artist}</span>
+                        <span className="sm:hidden not-italic font-mono text-[11px]">
+                          {' · '}
+                          {track.moodTag}
+                        </span>
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-4 shrink-0 pl-3">
+                    <span className="text-[11px] font-mono text-[#9A8B91] hidden sm:inline">
+                      {track.moodTag}
+                    </span>
+                    <a
+                      href={track.youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2 text-[#9A8B91] hover:text-[#F0D9E4] rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C1A0AC]"
+                      title="Mở trên YouTube"
+                      aria-label={`Mở ${track.title} trên YouTube`}
                     >
-                      {track.title}
-                    </h4>
-                    <p className="text-xs text-[#9A8B91] font-lora italic truncate">
-                      {track.artist}
-                    </p>
+                      <ExternalLink size={14} />
+                    </a>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-4 shrink-0">
-                  <span className="text-[11px] font-mono text-[#9A8B91] hidden sm:inline">
-                    {track.moodTag}
-                  </span>
-                  <a
-                    href={track.youtubeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="p-1.5 text-[#9A8B91] hover:text-[#F0D9E4]"
-                    title="Mở trên YouTube"
-                  >
-                    <ExternalLink size={14} />
-                  </a>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
     </div>
