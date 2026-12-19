@@ -105,20 +105,32 @@ export const PortalModal: React.FC<PortalModalProps> = ({
               {/* Action Buttons below portrait */}
               <div className="w-full max-w-[320px] mt-4 flex flex-col gap-2.5">
                 {/* Teleport Point Link with Portal Icon */}
-                <a
-                  href={universe.teleportUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/teleport w-full py-3 px-4 rounded-lg bg-[#C1A0AC] hover:bg-[#F0D9E4] text-[#16131F] font-serif font-semibold text-sm tracking-wide text-center flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-[0_0_20px_rgba(240,217,228,0.5)] cursor-pointer"
-                >
-                  <PortalGatewayIcon
-                    size={16}
-                    color="#16131F"
-                    className="group-hover/teleport:hover-portal-resonate transition-all"
-                  />
-                  <span>Điểm Dịch Chuyển</span>
-                  <ExternalLink size={15} className="group-hover/teleport:translate-x-0.5 transition-transform" />
-                </a>
+                {universe.teleportUrl ? (
+                  <a
+                    href={universe.teleportUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/teleport w-full py-3 px-4 rounded-lg bg-[#C1A0AC] hover:bg-[#F0D9E4] text-[#16131F] font-serif font-semibold text-sm tracking-wide text-center flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-[0_0_20px_rgba(240,217,228,0.5)] cursor-pointer"
+                  >
+                    <PortalGatewayIcon
+                      size={16}
+                      color="#16131F"
+                      className="group-hover/teleport:hover-portal-resonate transition-all"
+                    />
+                    <span>Điểm Dịch Chuyển</span>
+                    <ExternalLink size={15} className="group-hover/teleport:translate-x-0.5 transition-transform" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="w-full py-3 px-4 rounded-lg bg-[#16131F]/80 border border-[#9A8B91]/35 text-[#9A8B91] font-serif font-medium text-sm tracking-wide text-center flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
+                  >
+                    <PortalGatewayIcon size={16} color="#9A8B91" />
+                    <span>Điểm Dịch Chuyển · Đang Cập Nhật</span>
+                  </button>
+                )}
 
                 {/* Bookmark Seal Button */}
                 <button
@@ -207,42 +219,70 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 </div>
               )}
 
-              {/* Introduction Story with Editorial Drop Caps and Poetic Stanzas */}
+              {/* Introduction Story with Editorial Drop Caps, Author Notices, and Poetic Stanzas */}
               <div className="prose prose-invert max-w-none text-sm text-[#D1C5CC] space-y-5 font-lora leading-relaxed">
-                {paragraphs.map((p, i) => {
+                {(() => {
+                  const isDivider = (text: string) => /^-{5,}$/.test(text.trim());
+                  const dividerIndex = paragraphs.findIndex(isDivider);
                   const isPoemBlock = (text: string) =>
                     text.includes('Hỡi ân nhân') || text.includes('Gương kia');
-                  const isPoem = isPoemBlock(p);
                   const firstIsPoem = paragraphs.length > 0 && isPoemBlock(paragraphs[0]);
 
-                  if (isPoem) {
+                  return paragraphs.map((p, i) => {
+                    if (isDivider(p)) {
+                      return <VictorianDivider key={i} className="w-36 max-w-full my-5" />;
+                    }
+
+                    if (dividerIndex > 0 && i < dividerIndex) {
+                      const isWarning = p.trim().startsWith('!!!');
+                      return (
+                        <div
+                          key={i}
+                          className={`p-3.5 sm:p-4 rounded-lg border ${
+                            isWarning
+                              ? 'bg-[#C1A0AC]/12 border-[#C1A0AC]/45 text-[#F0D9E4] font-serif text-center tracking-wide'
+                              : 'bg-[#16131F]/80 border-[#9A8B91]/30 text-[#D1C5CC] italic'
+                          }`}
+                        >
+                          <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed m-0">
+                            {p}
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    if (isPoemBlock(p)) {
+                      return (
+                        <div
+                          key={i}
+                          className="p-4 sm:p-5 rounded-r-xl bg-[#16131F]/90 border-l-2 border-[#C1A0AC] shadow-[inset_0_0_20px_rgba(193,160,172,0.1)] my-4"
+                        >
+                          <p className="whitespace-pre-line font-serif italic text-[#F0D9E4] text-sm sm:text-base leading-relaxed tracking-wide">
+                            {p}
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    const shouldDropCap =
+                      dividerIndex > 0
+                        ? i === dividerIndex + 1
+                        : (!firstIsPoem && i === 0) || (firstIsPoem && i === 1);
+
                     return (
-                      <div
+                      <p
                         key={i}
-                        className="p-4 sm:p-5 rounded-r-xl bg-[#16131F]/90 border-l-2 border-[#C1A0AC] shadow-[inset_0_0_20px_rgba(193,160,172,0.1)] my-4"
+                        className={
+                          shouldDropCap
+                            ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
+                            : ''
+                        }
                       >
-                        <p className="whitespace-pre-line font-serif italic text-[#F0D9E4] text-sm sm:text-base leading-relaxed tracking-wide">
-                          {p}
-                        </p>
-                      </div>
+                        {p}
+                      </p>
                     );
-                  }
-
-                  const shouldDropCap = (!firstIsPoem && i === 0) || (firstIsPoem && i === 1);
-
-                  return (
-                    <p
-                      key={i}
-                      className={
-                        shouldDropCap
-                          ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
-                          : ''
-                      }
-                    >
-                      {p}
-                    </p>
-                  );
-                })}
+                  });
+                })()}
               </div>
             </div>
           </div>

@@ -157,6 +157,64 @@ Còn bạn thì sao? Bạn có muốn thử tự mình kiểm chứng xem Địa
       'https://aistudio.google.com/app/prompts?state=%7B%22ids%22%3A%5B%221n3izxVRL56-SSQ42EAFO2EbZiz6nSmen%22%5D%2C%22action%22%3A%22open%22%2C%22userId%22%3A%22104716956932586584531%22%2C%22resourceKeys%22%3A%7B%7D%7D&usp=drive_link',
     keyLabel: 'Chìa Khóa Địa Vực Vicco',
   },
+  {
+    id: 'lolirock-ow',
+    name: '𝐋𝐎𝐋𝐈𝐑𝐎𝐂𝐊 𝐎𝐖 (𝐒𝐄𝐀𝐒𝐎𝐍 𝟏 + 𝟐)',
+    category: 'derivative',
+    categoryLabel: 'Vũ Trụ Phái Sinh',
+    tags: [
+      '#Openworld',
+      '#Hiệnđại',
+      '#Fantasy',
+      '#Đờithường',
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+      '#Thiếunữphépthuật',
+    ],
+    imageUrl: '/assets/aistudio/lolirock_ow_86931095',
+    description: `Phần giới thiệu bị Amaru ăn mất rồi, mọi người đợi Vic viết lại nha.`,
+    themeSongUrl: 'https://youtu.be/8TX_2EcFXrk?si=ssiI9K4vHyMQPjuS',
+    youtubeId: '8TX_2EcFXrk',
+    keyLabel: 'Chìa Khóa Vương Miện Ephedia',
+  },
+  {
+    id: 'oh-say-it-ditto',
+    name: '𝐎𝐡 𝐒𝐚𝐲 𝐈𝐭 𝐃𝐢𝐭𝐭𝐨 - Đồng Ý Với Mình Nhé',
+    category: 'exclusive',
+    categoryLabel: 'Vũ Trụ Độc Quyền',
+    tags: [
+      '#Openworld',
+      '#Hiệnđại',
+      '#Đờithường',
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+      '#Hộibạnthân',
+      '#Comingofage',
+      '#Girlhood(?)',
+      '#Nostalgia',
+      '#Họcđường',
+      '#2000s',
+    ],
+    imageUrl: '/assets/aistudio/l_u_gi___nh_pr_opw_5125ea87.png',
+    description: `!!!vui lòng phân biệt giữa thực và ảo!!!!
+!!!vui lòng phân biệt giữa thực và ảo!!!!
+!!!vui lòng phân biệt giữa thực và ảo!!!!
+
+Mặc dù user có thể thuộc bất kì giới tính nào nhưng Vic khuyến khích mọi người hóa trang vào user nữ để có trải nghiệm đậm tính girlhood hơn.
+
+----------------------
+
+Một mùa đông nữa lại tới. Những cơn gió lạnh bắt đầu lùa khắp các con phố, khiến những ánh đèn màu lấp lánh từ các cửa hiệu bên đường nổi lên giữa nền trời xám xịt. Với mỗi người, mùa đông lại mang một ý nghĩa khác nhau. Có thể là mùa của những nỗi buồn không tên, mùa của những cốc socola ấm áp, mùa của sự hoài niệm về những điều đã qua, cũng có thể là mùa 'rã đông' của Mariah Carey với bản hit All I Want For Christmas Is You nữa.
+
+Nhưng với nhiều người, giai điệu của Ditto lại như văng vẳng bên tai khi những đợt gió lạnh đầu tiên của mùa đông tràn về.
+
+Nhiều người gọi tháng 12 là Dittocember bởi ấn tượng của công chúng về mùa đông năm 2022 quá sâu đậm. 2 phiên bản khác nhau của MV Ditto được tung ra vào ngày 19/12/2022, đánh dấu lần quay trở lại đầu tiên của nhóm sau thành công của màn ra mắt vào mùa hè. Khác với sự sôi động của album mùa hè, Ditto mang lại cảm giác hoài niệm vương vấn của thời niên thiếu và sự hoài cổ của những năm cuối thập niên 90 - đầu thập niên 2000 ở Hàn Quốc. Chất lượng hình ảnh thấp, hình ảnh mái trường, căng tin, lớp học cùng hội bạn thân vui vẻ cười đùa bất giác khiến ta cũng muốn được hòa mình vào không gian ấm áp của tuổi học trò, cảm nhận cảm giác được thuộc về một tập thể của riêng mình.
+
+Đó là lý do mà Oh Say It Ditto ra đời. Không thuần về học đường, Oh Say It Ditto mang tới 1 trải nghiệm về tình bạn thời thiếu nữ những năm 90s - 2000s. Xin vui lòng phân biệt giữa thực và ảo nhé.`,
+    themeSongUrl: 'https://youtu.be/G_1zDzhAz9w?si=zBT3FpRfLH3ekxOf',
+    youtubeId: 'G_1zDzhAz9w',
+    teleportUrl:
+      'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Hd4DFUwt2T0w4Bxmb0UK6mTGmklHuxnh%22%5D,%22action%22:%22open%22,%22userId%22:%22104716956932586584531%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing',
+    keyLabel: 'Chìa Khóa Cuộn Băng Dittocember',
+  },
 ];
 
 export const TRACKS_DATA: Track[] = [

@@ -8,7 +8,7 @@ export interface UniverseProfile {
   description: string;
   themeSongUrl: string;
   youtubeId: string;
-  teleportUrl: string;
+  teleportUrl?: string;
   keyLabel?: string;
 }
 

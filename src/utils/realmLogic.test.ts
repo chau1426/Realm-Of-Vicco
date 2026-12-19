@@ -579,6 +579,84 @@ test('UNIVERSES_DATA includes Realm Of Vicco exclusive profile and supports Unic
   assert.equal(byTag[0].id, 'realm-of-vicco');
 });
 
+test('UNIVERSES_DATA includes LoliRock OW derivative profile and supports Unicode bold search & tag filters', () => {
+  const lolirock = UNIVERSES_DATA.find((u) => u.id === 'lolirock-ow');
+  assert.ok(lolirock, 'lolirock-ow profile must exist in UNIVERSES_DATA');
+  assert.equal(lolirock.name, '𝐋𝐎𝐋𝐈𝐑𝐎𝐂𝐊 𝐎𝐖 (𝐒𝐄𝐀𝐒𝐎𝐍 𝟏 + 𝟐)');
+  assert.equal(lolirock.category, 'derivative');
+  assert.equal(lolirock.categoryLabel, 'Vũ Trụ Phái Sinh');
+  assert.equal(lolirock.imageUrl, '/assets/aistudio/lolirock_ow_86931095');
+  assert.equal(lolirock.youtubeId, '8TX_2EcFXrk');
+  assert.equal(lolirock.themeSongUrl, 'https://youtu.be/8TX_2EcFXrk?si=ssiI9K4vHyMQPjuS');
+  assert.equal(lolirock.teleportUrl, undefined);
+  assert.equal(
+    lolirock.description,
+    'Phần giới thiệu bị Amaru ăn mất rồi, mọi người đợi Vic viết lại nha.'
+  );
+  assert.deepEqual(lolirock.tags, [
+    '#Openworld',
+    '#Hiệnđại',
+    '#Fantasy',
+    '#Đờithường',
+    '#Usercóthểthuộcbấtkìgiớitínhnào',
+    '#Thiếunữphépthuật',
+  ]);
+
+  // Searching plain text matches mathematical bold 𝐋𝐎𝐋𝐈𝐑𝐎𝐂𝐊
+  const byName = filterUniverses(UNIVERSES_DATA, 'lolirock', null, 'derivative');
+  assert.equal(byName.length, 1);
+  assert.equal(byName[0].id, 'lolirock-ow');
+
+  // Filtering by unique tag #Thiếunữphépthuật matches LoliRock OW
+  const byTag = filterUniverses(UNIVERSES_DATA, '', '#Thiếunữphépthuật', 'all');
+  assert.equal(byTag.length, 1);
+  assert.equal(byTag[0].id, 'lolirock-ow');
+});
+
+test('UNIVERSES_DATA includes Oh Say It Ditto exclusive profile and supports Unicode bold search & tag filters', () => {
+  const ditto = UNIVERSES_DATA.find((u) => u.id === 'oh-say-it-ditto');
+  assert.ok(ditto, 'oh-say-it-ditto profile must exist in UNIVERSES_DATA');
+  assert.equal(ditto.name, '𝐎𝐡 𝐒𝐚𝐲 𝐈𝐭 𝐃𝐢𝐭𝐭𝐨 - Đồng Ý Với Mình Nhé');
+  assert.equal(ditto.category, 'exclusive');
+  assert.equal(ditto.categoryLabel, 'Vũ Trụ Độc Quyền');
+  assert.equal(ditto.imageUrl, '/assets/aistudio/l_u_gi___nh_pr_opw_5125ea87.png');
+  assert.equal(ditto.youtubeId, 'G_1zDzhAz9w');
+  assert.equal(ditto.themeSongUrl, 'https://youtu.be/G_1zDzhAz9w?si=zBT3FpRfLH3ekxOf');
+  assert.equal(
+    ditto.teleportUrl,
+    'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Hd4DFUwt2T0w4Bxmb0UK6mTGmklHuxnh%22%5D,%22action%22:%22open%22,%22userId%22:%22104716956932586584531%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing'
+  );
+  assert.deepEqual(ditto.tags, [
+    '#Openworld',
+    '#Hiệnđại',
+    '#Đờithường',
+    '#Usercóthểthuộcbấtkìgiớitínhnào',
+    '#Hộibạnthân',
+    '#Comingofage',
+    '#Girlhood(?)',
+    '#Nostalgia',
+    '#Họcđường',
+    '#2000s',
+  ]);
+  assert.ok(ditto.description.includes('Dittocember'));
+  assert.ok(ditto.description.includes('!!!vui lòng phân biệt giữa thực và ảo!!!!'));
+
+  // Searching plain text matches mathematical bold 𝐎𝐡 𝐒𝐚𝐲 𝐈𝐭 𝐃𝐢𝐭𝐭𝐨
+  const byName = filterUniverses(UNIVERSES_DATA, 'oh say it ditto', null, 'exclusive');
+  assert.equal(byName.length, 1);
+  assert.equal(byName[0].id, 'oh-say-it-ditto');
+
+  // Filtering by unique tag #2000s matches Oh Say It Ditto
+  const by2000s = filterUniverses(UNIVERSES_DATA, '', '#2000s', 'all');
+  assert.equal(by2000s.length, 1);
+  assert.equal(by2000s[0].id, 'oh-say-it-ditto');
+
+  // Shared tag #Họcđường matches both Twisted Wonderland and Oh Say It Ditto
+  const bySchool = filterUniverses(UNIVERSES_DATA, '', '#Họcđường', 'all');
+  assert.equal(bySchool.length, 2);
+});
+
+
 test('TRACKS_DATA has Feel My Rhythm first, Thirsty between Starry Night and Dopamine, Till We Meet Again last, and Nocturne moodTags', () => {
   assert.equal(TRACKS_DATA.length, 19);
 
