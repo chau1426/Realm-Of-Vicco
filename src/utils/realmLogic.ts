@@ -1,7 +1,9 @@
+export type UniverseCategory = 'exclusive' | 'derivative' | 'lyn-tea-garden';
+
 export interface UniverseProfile {
   id: string;
   name: string;
-  category: 'exclusive' | 'derivative';
+  category: UniverseCategory;
   categoryLabel: string;
   tags: string[];
   imageUrl: string;
@@ -74,7 +76,7 @@ export function filterUniverses(
   universes: UniverseProfile[],
   searchQuery: string,
   selectedTag: string | null,
-  category: 'all' | 'exclusive' | 'derivative'
+  category: 'all' | UniverseCategory
 ): UniverseProfile[] {
   const normalizedQuery = normalizeSearchString(searchQuery);
 
@@ -693,4 +695,87 @@ export function pickRandomUniverse(
   const index = Math.floor(safeRng * candidates.length);
   return candidates[index] || candidates[0];
 }
+
+export type NarrativeBlock =
+  | { type: 'divider' }
+  | { type: 'notice'; text: string; isWarning: boolean }
+  | { type: 'epigraph'; text: string }
+  | { type: 'poem'; text: string }
+  | { type: 'paragraph'; text: string; dropCap: boolean };
+
+const DIVIDER_LINE_RE = /^[-_]{5,}$/;
+
+/**
+ * Strips raw ASCII divider lines (e.g. `-----` or `_____`) from a universe description
+ * so card excerpts render clean readable prose.
+ */
+export function formatUniverseExcerpt(description: string): string {
+  return description
+    .split('\n\n')
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0 && !DIVIDER_LINE_RE.test(p))
+    .join(' ');
+}
+
+/**
+ * Parses a universe description into structured narrative blocks supporting:
+ * - Single divider: author notice/warnings before the divider, drop-cap story after
+ * - Paired dividers (e.g. ___ / quote / ___ or --- / quote / ---): optional dedication before
+ *   the first divider, centered epigraph between the dividers, drop-cap story after the second
+ * - Poetic invocation stanzas
+ */
+export function parseNarrativeBlocks(description: string): NarrativeBlock[] {
+  const paragraphs = description
+    .split('\n\n')
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0);
+
+  const dividerIndices: number[] = [];
+  paragraphs.forEach((p, idx) => {
+    if (DIVIDER_LINE_RE.test(p)) {
+      dividerIndices.push(idx);
+    }
+  });
+
+  const isPoemBlock = (text: string) =>
+    text.includes('Hỡi ân nhân') || text.includes('Gương kia');
+  const firstIsPoem = paragraphs.length > 0 && isPoemBlock(paragraphs[0]);
+
+  const hasPairedDividers = dividerIndices.length >= 2;
+  const firstDivider = dividerIndices[0] ?? -1;
+  const lastDivider = dividerIndices[dividerIndices.length - 1] ?? -1;
+
+  return paragraphs.map((p, i): NarrativeBlock => {
+    if (DIVIDER_LINE_RE.test(p)) {
+      return { type: 'divider' };
+    }
+
+    if (firstDivider > 0 && i < firstDivider) {
+      return {
+        type: 'notice',
+        text: p,
+        isWarning: p.startsWith('!!!'),
+      };
+    }
+
+    if (hasPairedDividers && i > firstDivider && i < lastDivider) {
+      return {
+        type: 'epigraph',
+        text: p,
+      };
+    }
+
+    if (isPoemBlock(p)) {
+      return { type: 'poem', text: p };
+    }
+
+    const dropCap =
+      lastDivider >= 0
+        ? i === lastDivider + 1
+        : (!firstIsPoem && i === 0) || (firstIsPoem && i === 1);
+
+    return { type: 'paragraph', text: p, dropCap };
+  });
+}
+
 

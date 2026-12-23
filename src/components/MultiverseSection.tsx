@@ -1,14 +1,20 @@
 import React, { useState } from 'react';
-import { UniverseProfile, filterUniverses } from '../utils/realmLogic';
+import {
+  UniverseProfile,
+  UniverseCategory,
+  filterUniverses,
+  formatUniverseExcerpt,
+} from '../utils/realmLogic';
+import { LYN_TEA_GARDEN_META } from '../data/universeData';
 import {
   VictorianCorner,
   VictorianDivider,
   WaxSealIcon,
   SkeletonKeyIcon,
   PortalGatewayIcon,
-  MysteriousAntiqueLock,
+  CamelliaBlossomIcon,
 } from './VictorianOrnaments';
-import { Search, X, Sparkles, Compass, Lock, Eye, AlertCircle } from 'lucide-react';
+import { Search, X, Sparkles, Compass } from 'lucide-react';
 
 interface MultiverseSectionProps {
   universes: UniverseProfile[];
@@ -23,10 +29,9 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
   bookmarkedIds,
   recentlyVisitedIds,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<'all' | 'exclusive' | 'derivative'>('all');
+  const [activeCategory, setActiveCategory] = useState<'all' | UniverseCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [lockedNoticeId, setLockedNoticeId] = useState<string | null>(null);
   const [failedImageIds, setFailedImageIds] = useState<Record<string, boolean>>({});
 
   // Map recently visited IDs to universe profiles
@@ -46,39 +51,15 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
     activeCategory
   );
 
-  // Sealed / Unavailable Universes (Khu Vực Chưa Khả Dụng)
-  const sealedUniverses = [
-    {
-      id: 'sealed-spire',
-      title: 'TÒA THÁP THẠCH TÍM (THE OBSIDIAN SPIRE)',
-      subtitle: 'Bí Thuật Giới Quý Tộc & Thư Viện Cấm',
-      code: 'SEALED ARCHIVE #04',
-      status: 'Khu Vực Chưa Khả Dụng',
-      sealType: 'Khóa Cổ Kỷ Băng Hà',
-      lore: 'Nơi cất giữ những bộ kinh ma pháp bị cấm kỵ từ thời kỳ tiền Victorian. Không ai biết điều gì đang giam cầm sau cánh cửa sắt hoen gỉ rêu phong...',
-      tags: ['#KhuVựcChưaKhảDụng', '#ĐangPhongẤn', '#CấmKỵ', '#Gothic'],
-    },
-    {
-      id: 'sealed-chronos',
-      title: 'HẦM MỘ KHÔNG THỜI GIAN (MAUSOLEUM OF CHRONOS)',
-      subtitle: 'Lời Nguyền Dòng Sông Hư Vô & Quả Lắc Vỡ',
-      code: 'SEALED ARCHIVE #05',
-      status: 'Khu Vực Chưa Khả Dụng',
-      sealType: 'Ổ Khóa Thời Không Vực Sâu',
-      lore: 'Vết nứt không thời gian uốn lượn như khói đen. Chiếc đồng hồ quả lắc vỡ vụn và tiếng bước chân vọng về từ quá khứ chưa từng tồn tại...',
-      tags: ['#KhuVựcChưaKhảDụng', '#ĐangPhongẤn', '#XuyênKhông', '#HuyềnBí'],
-    },
-    {
-      id: 'sealed-carnavale',
-      title: 'ĐÊM HỘI HÓA TRANG VENICE 1888 (CARNAVALE OBSCURA)',
-      subtitle: 'Vũ Hội Mặt Nạ Nhung & Kịch Bản Ẩn',
-      code: 'SEALED ARCHIVE #06',
-      status: 'Khu Vực Chưa Khả Dụng',
-      sealType: 'Niêm Phong Ma Lực Cổ',
-      lore: 'Những chiếc mặt nạ lông vũ trắng nhắm mắt bên dưới dòng kênh sương mù. Một kịch bản tương tác bí mật đang được dệt trong không gian hư vô...',
-      tags: ['#KhuVựcChưaKhảDụng', '#ĐangPhongẤn', '#Victorian', '#TrinhThám'],
-    },
-  ];
+  const primaryFilteredUniverses = filteredUniverses.filter(
+    (u) => u.category !== 'lyn-tea-garden'
+  );
+  const lynGardenFilteredUniverses = filteredUniverses.filter(
+    (u) => u.category === 'lyn-tea-garden'
+  );
+  const lynGardenTotalCount = universes.filter(
+    (u) => u.category === 'lyn-tea-garden'
+  ).length;
 
   return (
     <section id="multiverse-section" className="relative py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
@@ -147,7 +128,7 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
                   <div>
                     {/* Thumbnail portrait */}
                     <div className="relative aspect-square w-full rounded-lg overflow-hidden border border-[#C1A0AC]/30 mb-2.5 bg-[#110e19]">
-                      {!failedImageIds[`recent-${univ.id}`] ? (
+                      {univ.imageUrl && !failedImageIds[`recent-${univ.id}`] ? (
                         <img
                           src={univ.imageUrl}
                           alt={univ.name}
@@ -158,8 +139,12 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-b from-[#16131F] to-[#1c1827]">
-                          <SkeletonKeyIcon size={24} className="text-[#C1A0AC] opacity-75" />
+                        <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-b from-[#16131F] to-[#1f1626]">
+                          {univ.category === 'lyn-tea-garden' ? (
+                            <CamelliaBlossomIcon size={28} className="text-[#D98BA0] opacity-85" />
+                          ) : (
+                            <SkeletonKeyIcon size={24} className="text-[#C1A0AC] opacity-75" />
+                          )}
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
@@ -196,10 +181,10 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
       {/* Classification & Filtering Controls */}
       <div className="space-y-6 mb-12">
         {/* Category Tabs (Segmented Control) */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 p-1.5 rounded-xl bg-[#16131F]/90 border border-[#9A8B91]/30 max-w-xl mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-1.5 rounded-xl bg-[#16131F]/90 border border-[#9A8B91]/30 max-w-3xl mx-auto">
           <button
             onClick={() => setActiveCategory('all')}
-            className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeCategory === 'all'
                 ? 'bg-[#C1A0AC] text-[#16131F] font-semibold shadow-md'
                 : 'text-[#D1C5CC] hover:text-[#F0D9E4]'
@@ -210,7 +195,7 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
 
           <button
             onClick={() => setActiveCategory('exclusive')}
-            className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeCategory === 'exclusive'
                 ? 'bg-[#C1A0AC] text-[#16131F] font-semibold shadow-md'
                 : 'text-[#D1C5CC] hover:text-[#F0D9E4]'
@@ -221,13 +206,28 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
 
           <button
             onClick={() => setActiveCategory('derivative')}
-            className={`px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeCategory === 'derivative'
                 ? 'bg-[#C1A0AC] text-[#16131F] font-semibold shadow-md'
                 : 'text-[#D1C5CC] hover:text-[#F0D9E4]'
             }`}
           >
             Vũ Trụ Phái Sinh ({universes.filter((u) => u.category === 'derivative').length})
+          </button>
+
+          <button
+            onClick={() => setActiveCategory('lyn-tea-garden')}
+            className={`px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-serif tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
+              activeCategory === 'lyn-tea-garden'
+                ? 'bg-[#D98BA0] text-[#16131F] font-semibold shadow-md'
+                : 'text-[#E8C5D0] hover:text-[#F0D9E4]'
+            }`}
+          >
+            <CamelliaBlossomIcon
+              size={14}
+              color={activeCategory === 'lyn-tea-garden' ? '#16131F' : '#D98BA0'}
+            />
+            <span>{LYN_TEA_GARDEN_META.label} ({lynGardenTotalCount})</span>
           </button>
         </div>
 
@@ -288,240 +288,326 @@ export const MultiverseSection: React.FC<MultiverseSectionProps> = ({
       </div>
 
       {/* Active Universe Profiles Showcase Cards */}
-      {filteredUniverses.length === 0 ? (
-        <div className="text-center py-16 px-4 rounded-xl border border-dashed border-[#9A8B91]/30 max-w-lg mx-auto bg-[#16131F]/60">
-          <SkeletonKeyIcon size={36} className="mx-auto text-[#9A8B91] mb-3 opacity-60" />
-          <p className="font-serif text-[#F0D9E4] text-base mb-1">
-            Không tìm thấy cánh cổng tương ứng
-          </p>
-          <p className="text-xs text-[#9A8B91] font-lora italic mb-4">
-            Hãy thử tìm kiếm với từ khóa khác hoặc bỏ chọn bộ lọc tags.
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedTag(null);
-              setActiveCategory('all');
-            }}
-            className="px-4 py-1.5 rounded-lg border border-[#C1A0AC] text-xs font-serif text-[#F0D9E4] hover:bg-[#C1A0AC] hover:text-[#16131F] transition-all"
-          >
-            Đặt lại bộ lọc
-          </button>
-        </div>
-      ) : (
-        <div
-          className={`grid grid-cols-1 gap-8 mb-20 ${
-            filteredUniverses.length === 2 || filteredUniverses.length === 4
-              ? 'md:grid-cols-2 max-w-5xl mx-auto'
-              : 'lg:grid-cols-3'
-          }`}
-        >
-          {filteredUniverses.map((universe) => {
-            const isBookmarked = bookmarkedIds.includes(universe.id);
+      {(() => {
+        const renderUniverseCard = (universe: UniverseProfile) => {
+          const isBookmarked = bookmarkedIds.includes(universe.id);
+          const isLynGarden = universe.category === 'lyn-tea-garden';
+          const cleanExcerpt = formatUniverseExcerpt(universe.description);
 
-            return (
-              <div
-                key={universe.id}
-                onClick={() => onSelectUniverse(universe)}
-                className="group relative rounded-xl bg-[#16131F]/90 border border-[#9A8B91]/35 hover:border-[#C1A0AC] transition-all duration-500 overflow-hidden shadow-xl hover:shadow-[0_8px_32px_rgba(193,160,172,0.22)] cursor-pointer flex flex-col justify-between"
-              >
-                {/* Victorian Corner Embellishments */}
-                <VictorianCorner position="top-left" className="absolute top-2 left-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity" />
-                <VictorianCorner position="top-right" className="absolute top-2 right-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity" />
-                <VictorianCorner position="bottom-left" className="absolute bottom-2 left-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity" />
-                <VictorianCorner position="bottom-right" className="absolute bottom-2 right-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity" />
-
-                <div>
-                  {/* Card Portrait Header (1:1 / Square aspect) */}
-                  <div className="relative aspect-square w-full overflow-hidden bg-[#16131F] p-4">
-                    <div className="relative w-full h-full rounded-lg overflow-hidden border border-[#C1A0AC]/30 bg-gradient-to-b from-[#16131F] to-[#1c1827]">
-                      {!failedImageIds[universe.id] ? (
-                        <img
-                          src={universe.imageUrl}
-                          alt={universe.name}
-                          referrerPolicy="no-referrer"
-                          onError={() =>
-                            setFailedImageIds((prev) => ({ ...prev, [universe.id]: true }))
-                          }
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                          <SkeletonKeyIcon size={44} className="text-[#C1A0AC] mb-2 opacity-80" />
-                          <span className="font-playfair text-xs text-[#F0D9E4]/80">{universe.keyLabel || universe.name}</span>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#16131F] via-[#16131F]/30 to-transparent pointer-events-none" />
-
-                      {/* Bookmark wax seal badge if remembered */}
-                      {isBookmarked && (
-                        <div className="absolute top-3 right-3 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#16131F]/90 border border-[#F0D9E4] text-[10px] text-[#F0D9E4] font-serif shadow-lg">
-                          <WaxSealIcon size={12} color="#F0D9E4" />
-                          <span>Đã Khắc Dấu</span>
-                        </div>
-                      )}
-
-                      {/* Portal Key badge with subtle shudder and color shift */}
-                      <div className="absolute bottom-3 left-3 z-10 text-[11px] font-serif text-[#F0D9E4] tracking-wide flex items-center gap-1.5 drop-shadow-md">
-                        <PortalGatewayIcon
-                          size={14}
-                          className="text-[#C1A0AC] group-hover:hover-portal-resonate group-hover:text-[#F0D9E4] transition-all"
-                        />
-                        <span>{universe.keyLabel || 'Cánh Cổng'}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-6">
-                    {/* Category Label as clean unboxed text */}
-                    <div className="text-xs uppercase tracking-widest text-[#C1A0AC] font-serif mb-2 flex items-center gap-2">
-                      <span>{universe.categoryLabel}</span>
-                      <span className="text-[#9A8B91]">•</span>
-                      <span className="text-[#9A8B91] capitalize">{universe.tags[0]?.replace('#', '')}</span>
-                    </div>
-
-                    <h3 className="font-playfair text-xl font-bold text-[#F0D9E4] group-hover:text-white transition-colors line-clamp-2 mb-3">
-                      {universe.name}
-                    </h3>
-
-                    {/* Excerpt */}
-                    <p className="font-lora text-xs sm:text-sm text-[#9A8B91] line-clamp-3 leading-relaxed mb-4">
-                      {universe.description}
-                    </p>
-
-                    {/* Clean unboxed tags with typographic separators */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#9A8B91]/80 font-mono">
-                      {universe.tags.slice(0, 4).map((tag, idx) => (
-                        <React.Fragment key={tag}>
-                          <span>{tag}</span>
-                          {idx < 3 && <span className="opacity-40">·</span>}
-                        </React.Fragment>
-                      ))}
-                      {universe.tags.length > 4 && (
-                        <span className="text-[#C1A0AC] font-serif">+{universe.tags.length - 4}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Action Footer with Portal Gateway Icon (Rung nhẹ & Chuyển màu tinh tế) */}
-                <div className="px-6 py-4 border-t border-[#9A8B91]/25 flex items-center justify-between bg-[#16131F]/95">
-                  <span className="text-xs font-serif text-[#C1A0AC] flex items-center gap-2 group-hover:text-[#F0D9E4] transition-colors">
-                    <PortalGatewayIcon
-                      size={16}
-                      className="group-hover:hover-portal-resonate group-hover:drop-shadow-[0_0_8px_rgba(240,217,228,0.7)] transition-all"
-                    />
-                    <span>Mở Cánh Cổng Chi Tiết</span>
-                    <span className="group-hover:translate-x-1 transition-transform">→</span>
-                  </span>
-
-                  <span className="text-[11px] font-mono text-[#9A8B91]">
-                    Theme: {universe.youtubeId ? 'YouTube' : 'N/A'}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* DEDICATED SECTION: KHU VỰC CHƯA KHẢ DỤNG · CÁNH CỔNG ĐANG PHONG ẤN */}
-      {/* Featuring Mysterious Antique Locks that emit ethereal mist aura and concentric ripple waves upon hover */}
-      <div className="mt-16 pt-12 border-t border-[#C1A0AC]/25">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 text-xs uppercase tracking-widest text-[#9A8B91] border-b border-[#9A8B91]/30 mb-2">
-            <Lock size={12} className="text-[#C1A0AC]" />
-            <span>Niêm Phong Ma Thuật Cổ Xưa</span>
-          </div>
-          <h3 className="font-playfair text-2xl sm:text-4xl font-bold text-[#F0D9E4] tracking-tight mb-2">
-            KHU VỰC CHƯA KHẢ DỤNG
-          </h3>
-          <p className="font-lora text-xs sm:text-sm text-[#9A8B91] italic">
-            Những cánh cổng thời không đang ngủ say sau lớp ổ khóa bí ẩn. Khi di chuột qua, các ổ khóa sẽ tỏa ánh sáng mờ ảo và tạo ra các đợt gợn sóng hư vô.
-          </p>
-          <VictorianDivider className="w-36 max-w-full my-4" />
-        </div>
-
-        {/* Transient Notice Banner when clicking on a sealed lock */}
-        {lockedNoticeId && (
-          <div className="mb-8 p-4 rounded-xl border border-[#C1A0AC]/50 bg-[#16131F]/95 text-center max-w-lg mx-auto shadow-2xl animate-fade-in flex items-center justify-between gap-3 text-xs text-[#F0D9E4]">
-            <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-[#C1A0AC] shrink-0" />
-              <span className="font-serif italic">
-                Cánh cổng này đang phong ấn. Hãy tìm chìa khóa tương thích trong các kỷ nguyên tiếp theo!
-              </span>
-            </div>
-            <button
-              onClick={() => setLockedNoticeId(null)}
-              className="text-[#9A8B91] hover:text-[#F0D9E4] p-1 cursor-pointer"
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
-
-        {/* 3 Sealed Dossier Cards with Mysterious Antique Locks */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {sealedUniverses.map((item) => (
+          return (
             <div
-              key={item.id}
-              onClick={() => setLockedNoticeId(item.id)}
-              className="group relative p-6 sm:p-7 rounded-2xl bg-[#16131F]/90 border border-[#9A8B91]/25 hover:border-[#C1A0AC]/70 transition-all duration-700 overflow-hidden shadow-xl hover:shadow-[0_8px_36px_rgba(193,160,172,0.25)] cursor-pointer flex flex-col justify-between"
+              key={universe.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Mở hồ sơ ${universe.name}`}
+              onClick={() => onSelectUniverse(universe)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectUniverse(universe);
+                }
+              }}
+              className={`group relative rounded-xl bg-[#16131F]/90 border transition-all duration-500 overflow-hidden shadow-xl cursor-pointer flex flex-col justify-between focus:outline-none focus:ring-2 focus:ring-[#C1A0AC] ${
+                isLynGarden
+                  ? 'border-[#D98BA0]/35 hover:border-[#E8A5B8] hover:shadow-[0_8px_32px_rgba(217,139,160,0.24)]'
+                  : 'border-[#9A8B91]/35 hover:border-[#C1A0AC] hover:shadow-[0_8px_32px_rgba(193,160,172,0.22)]'
+              }`}
             >
-              {/* Victorian Corner Flourishes */}
-              <VictorianCorner position="top-left" className="absolute top-2 left-2 opacity-30 group-hover:opacity-80 transition-opacity" />
-              <VictorianCorner position="bottom-right" className="absolute bottom-2 right-2 opacity-30 group-hover:opacity-80 transition-opacity" />
+              {/* Victorian Corner Embellishments */}
+              <VictorianCorner
+                position="top-left"
+                color={isLynGarden ? '#D98BA0' : '#C1A0AC'}
+                className="absolute top-2 left-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity"
+              />
+              <VictorianCorner
+                position="top-right"
+                color={isLynGarden ? '#D98BA0' : '#C1A0AC'}
+                className="absolute top-2 right-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity"
+              />
+              <VictorianCorner
+                position="bottom-left"
+                color={isLynGarden ? '#D98BA0' : '#C1A0AC'}
+                className="absolute bottom-2 left-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity"
+              />
+              <VictorianCorner
+                position="bottom-right"
+                color={isLynGarden ? '#D98BA0' : '#C1A0AC'}
+                className="absolute bottom-2 right-2 z-20 opacity-40 group-hover:opacity-95 transition-opacity"
+              />
 
               <div>
-                {/* Header status bar */}
-                <div className="flex items-center justify-between text-[11px] font-mono text-[#9A8B91] mb-6">
-                  <span className="tracking-widest uppercase">{item.code}</span>
-                  <span className="px-2 py-0.5 rounded-full border border-[#9A8B91]/30 bg-[#110e19] text-[#C1A0AC] font-serif">
-                    {item.status}
-                  </span>
+                {/* Card Portrait Header (1:1 / Square aspect) */}
+                <div className="relative aspect-square w-full overflow-hidden bg-[#16131F] p-4">
+                  <div
+                    className={`relative w-full h-full rounded-lg overflow-hidden border ${
+                      isLynGarden
+                        ? 'border-[#D98BA0]/35 bg-gradient-to-b from-[#1e1524] via-[#16131F] to-[#211525]'
+                        : 'border-[#C1A0AC]/30 bg-gradient-to-b from-[#16131F] to-[#1c1827]'
+                    }`}
+                  >
+                    {universe.imageUrl && !failedImageIds[universe.id] ? (
+                      <img
+                        src={universe.imageUrl}
+                        alt={universe.name}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setFailedImageIds((prev) => ({ ...prev, [universe.id]: true }))
+                        }
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center relative">
+                        {isLynGarden && (
+                          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(217,139,160,0.16)_0%,transparent_70%)] pointer-events-none" />
+                        )}
+                        <div
+                          className={`w-16 h-16 rounded-full border flex items-center justify-center mb-3 transition-transform duration-500 group-hover:scale-105 ${
+                            isLynGarden
+                              ? 'border-[#D98BA0]/45 bg-[#16131F]/80 text-[#E6A4B6] shadow-[0_0_24px_rgba(217,139,160,0.2)]'
+                              : 'border-[#C1A0AC]/40 bg-[#16131F]/80 text-[#C1A0AC]'
+                          }`}
+                        >
+                          {isLynGarden ? (
+                            <CamelliaBlossomIcon size={34} />
+                          ) : (
+                            <SkeletonKeyIcon size={34} />
+                          )}
+                        </div>
+                        <span className="font-playfair text-sm font-semibold text-[#F0D9E4]/95 line-clamp-2 max-w-[85%]">
+                          {universe.name}
+                        </span>
+                        <span className="mt-1.5 text-[11px] font-lora italic text-[#9A8B91]">
+                          Chân dung đang lưu giữ
+                        </span>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#16131F] via-[#16131F]/30 to-transparent pointer-events-none" />
+
+                    {/* Bookmark wax seal badge if remembered */}
+                    {isBookmarked && (
+                      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#16131F]/90 border border-[#F0D9E4] text-[10px] text-[#F0D9E4] font-serif shadow-lg">
+                        <WaxSealIcon size={12} color="#F0D9E4" />
+                        <span>Đã Khắc Dấu</span>
+                      </div>
+                    )}
+
+                    {/* Portal Key badge with subtle shudder and color shift */}
+                    <div className="absolute bottom-3 left-3 z-10 text-[11px] font-serif text-[#F0D9E4] tracking-wide flex items-center gap-1.5 drop-shadow-md">
+                      <PortalGatewayIcon
+                        size={14}
+                        className={`${
+                          isLynGarden ? 'text-[#D98BA0]' : 'text-[#C1A0AC]'
+                        } group-hover:hover-portal-resonate group-hover:text-[#F0D9E4] transition-all`}
+                      />
+                      <span>{universe.keyLabel || 'Cánh Cổng'}</span>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Centerpiece: Mysterious Antique Lock (Emits ethereal mist aura & ripple waves on hover) */}
-                <div className="py-8 flex flex-col items-center justify-center">
-                  <MysteriousAntiqueLock size={64} className="cursor-pointer" />
-                  <span className="mt-5 text-[11px] font-serif uppercase tracking-widest text-[#9A8B91] group-hover:text-[#F0D9E4] transition-colors flex items-center gap-1.5">
-                    <Lock size={11} className="text-[#C1A0AC]" />
-                    <span>{item.sealType}</span>
-                  </span>
-                </div>
+                {/* Body Content */}
+                <div className="p-6">
+                  {/* Category Label as clean unboxed text */}
+                  <div
+                    className={`text-xs uppercase tracking-widest font-serif mb-2 flex items-center gap-2 min-w-0 ${
+                      isLynGarden ? 'text-[#D98BA0]' : 'text-[#C1A0AC]'
+                    }`}
+                  >
+                    <span className="shrink-0">{universe.categoryLabel}</span>
+                    <span className="text-[#9A8B91] shrink-0">•</span>
+                    <span className="text-[#9A8B91] capitalize truncate">
+                      {universe.tags[0]?.replace('#', '')}
+                    </span>
+                  </div>
 
-                {/* Title and Lore */}
-                <h4 className="font-playfair text-lg font-bold text-[#F0D9E4] group-hover:text-white transition-colors mb-1.5 text-center">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-[#C1A0AC] font-serif italic text-center mb-3">
-                  {item.subtitle}
-                </p>
-                <p className="text-xs text-[#9A8B91] font-lora italic leading-relaxed text-center line-clamp-3 mb-4">
-                  {item.lore}
-                </p>
+                  <h3 className="font-playfair text-xl font-bold text-[#F0D9E4] group-hover:text-white transition-colors line-clamp-2 mb-3">
+                    {universe.name}
+                  </h3>
+
+                  {/* Excerpt */}
+                  <p className="font-lora text-xs sm:text-sm text-[#9A8B91] line-clamp-3 leading-relaxed mb-4">
+                    {cleanExcerpt}
+                  </p>
+
+                  {/* Clean unboxed tags with typographic separators */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#9A8B91]/80 font-mono">
+                    {universe.tags.slice(0, 4).map((tag, idx) => (
+                      <React.Fragment key={tag}>
+                        <span>{tag}</span>
+                        {idx < Math.min(universe.tags.length, 4) - 1 && (
+                          <span className="opacity-40">·</span>
+                        )}
+                      </React.Fragment>
+                    ))}
+                    {universe.tags.length > 4 && (
+                      <span className="text-[#C1A0AC] font-serif">+{universe.tags.length - 4}</span>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Bottom Tags & Interaction Hint */}
-              <div className="pt-4 border-t border-[#9A8B91]/15">
-                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-mono text-[#9A8B91]/80 mb-3">
-                  {item.tags.map((tag) => (
-                    <span key={tag} className="px-1.5 py-0.5 rounded bg-[#110e19] border border-[#9A8B91]/20">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+              {/* Card Action Footer with Portal Gateway Icon (Rung nhẹ & Chuyển màu tinh tế) */}
+              <div className="px-6 py-4 border-t border-[#9A8B91]/25 flex items-center justify-between bg-[#16131F]/95">
+                <span
+                  className={`text-xs font-serif flex items-center gap-2 group-hover:text-[#F0D9E4] transition-colors ${
+                    isLynGarden ? 'text-[#D98BA0]' : 'text-[#C1A0AC]'
+                  }`}
+                >
+                  <PortalGatewayIcon
+                    size={16}
+                    className="group-hover:hover-portal-resonate group-hover:drop-shadow-[0_0_8px_rgba(240,217,228,0.7)] transition-all"
+                  />
+                  <span>Mở Cánh Cổng Chi Tiết</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
+                </span>
 
-                <div className="text-center text-[11px] font-serif text-[#C1A0AC] group-hover:text-[#F0D9E4] transition-colors flex items-center justify-center gap-1.5">
-                  <Eye size={12} />
-                  <span>Di chuột để soi tỏ ánh sáng mờ · Nhấp để thử mở</span>
-                </div>
+                <span className="text-[11px] font-mono text-[#9A8B91]">
+                  Theme: {universe.youtubeId ? 'YouTube' : 'N/A'}
+                </span>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          );
+        };
+
+        const showLynGardenSection =
+          activeCategory === 'lyn-tea-garden' ||
+          (activeCategory === 'all' && lynGardenFilteredUniverses.length > 0);
+
+        if (filteredUniverses.length === 0 && activeCategory !== 'lyn-tea-garden') {
+          return (
+            <div className="text-center py-16 px-4 rounded-xl border border-dashed border-[#9A8B91]/30 max-w-lg mx-auto bg-[#16131F]/60 mb-16">
+              <SkeletonKeyIcon size={36} className="mx-auto text-[#9A8B91] mb-3 opacity-60" />
+              <p className="font-serif text-[#F0D9E4] text-base mb-1">
+                Không tìm thấy cánh cổng tương ứng
+              </p>
+              <p className="text-xs text-[#9A8B91] font-lora italic mb-4">
+                Hãy thử tìm kiếm với từ khóa khác hoặc bỏ chọn bộ lọc tags.
+              </p>
+              <button
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedTag(null);
+                  setActiveCategory('all');
+                }}
+                className="px-4 py-1.5 rounded-lg border border-[#C1A0AC] text-xs font-serif text-[#F0D9E4] hover:bg-[#C1A0AC] hover:text-[#16131F] transition-all cursor-pointer"
+              >
+                Đặt lại bộ lọc
+              </button>
+            </div>
+          );
+        }
+
+        return (
+          <>
+            {/* Primary Vicco Multiverse Grid (Exclusive & Derivative) */}
+            {primaryFilteredUniverses.length > 0 && (
+              <div
+                className={`grid grid-cols-1 gap-8 ${showLynGardenSection ? 'mb-20' : ''} ${
+                  primaryFilteredUniverses.length === 2 || primaryFilteredUniverses.length === 4
+                    ? 'md:grid-cols-2 max-w-5xl mx-auto'
+                    : 'lg:grid-cols-3'
+                }`}
+              >
+                {primaryFilteredUniverses.map(renderUniverseCard)}
+              </div>
+            )}
+
+            {/* DEDICATED PHÂN KHU: GÓC VƯỜN TRÀ CỦA LYN */}
+            {showLynGardenSection && (
+              <div
+                id="lyn-tea-garden-section"
+                className="relative p-6 sm:p-10 rounded-2xl bg-[#16131F]/88 border border-[#D98BA0]/35 shadow-2xl overflow-hidden backdrop-blur-sm scroll-mt-24"
+              >
+                {/* Soft crimson-blush camellia ember glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(217,139,160,0.14)_0%,rgba(193,160,172,0.04)_45%,transparent_75%)]"
+                />
+
+                <VictorianCorner
+                  position="top-left"
+                  color="#D98BA0"
+                  className="absolute top-2.5 left-2.5 opacity-65"
+                />
+                <VictorianCorner
+                  position="top-right"
+                  color="#D98BA0"
+                  className="absolute top-2.5 right-2.5 opacity-65"
+                />
+                <VictorianCorner
+                  position="bottom-left"
+                  color="#D98BA0"
+                  className="absolute bottom-2.5 left-2.5 opacity-45"
+                />
+                <VictorianCorner
+                  position="bottom-right"
+                  color="#D98BA0"
+                  className="absolute bottom-2.5 right-2.5 opacity-45"
+                />
+
+                {/* Phân khu Editorial Header & Dedication */}
+                <div className="relative text-center max-w-3xl mx-auto mb-10">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 text-xs uppercase tracking-widest text-[#E6A4B6] border-b border-[#D98BA0]/35 mb-3">
+                    <CamelliaBlossomIcon size={15} color="#E6A4B6" />
+                    <span>Phân Khu Đặc Biệt · Vườn Hoa Trà</span>
+                  </div>
+
+                  <h3 className="font-playfair text-2xl sm:text-4xl font-bold text-[#F0D9E4] tracking-tight mb-5">
+                    {LYN_TEA_GARDEN_META.title}
+                  </h3>
+
+                  <div className="max-w-2xl mx-auto px-4 sm:px-6 py-4 rounded-xl bg-[#1b1423]/75 border border-[#D98BA0]/25 space-y-2.5">
+                    <p className="font-lora text-sm sm:text-base text-[#E6D6DE] leading-relaxed italic">
+                      {LYN_TEA_GARDEN_META.introParagraphs[0]}
+                    </p>
+                    <p className="font-serif text-xs sm:text-sm text-[#E6A4B6] tracking-wide">
+                      {LYN_TEA_GARDEN_META.introParagraphs[1]}
+                    </p>
+                  </div>
+
+                  <VictorianDivider className="w-44 max-w-full mx-auto my-6" />
+                </div>
+
+                {/* Lyn's Tea Garden Profiles Grid */}
+                {lynGardenFilteredUniverses.length === 0 ? (
+                  <div className="relative text-center py-12 px-4 rounded-xl border border-dashed border-[#D98BA0]/30 max-w-lg mx-auto bg-[#16131F]/60">
+                    <CamelliaBlossomIcon
+                      size={34}
+                      className="mx-auto text-[#D98BA0] mb-3 opacity-70"
+                    />
+                    <p className="font-serif text-[#F0D9E4] text-base mb-1">
+                      Không tìm thấy hồ sơ tương ứng trong Góc Vườn Trà Của Lyn
+                    </p>
+                    <p className="text-xs text-[#9A8B91] font-lora italic mb-4">
+                      Hãy thử tìm kiếm với từ khóa khác hoặc đặt lại bộ lọc tags.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedTag(null);
+                      }}
+                      className="px-4 py-1.5 rounded-lg border border-[#D98BA0] text-xs font-serif text-[#F0D9E4] hover:bg-[#D98BA0] hover:text-[#16131F] transition-all cursor-pointer"
+                    >
+                      Xóa từ khóa & tags
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    className={`relative grid grid-cols-1 gap-7 ${
+                      lynGardenFilteredUniverses.length === 2
+                        ? 'md:grid-cols-2 max-w-4xl mx-auto'
+                        : lynGardenFilteredUniverses.length === 1
+                        ? 'max-w-md mx-auto'
+                        : 'lg:grid-cols-3'
+                    }`}
+                  >
+                    {lynGardenFilteredUniverses.map(renderUniverseCard)}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        );
+      })()}
     </section>
   );
 };

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { UniverseProfile } from '../utils/realmLogic';
+import { UniverseProfile, parseNarrativeBlocks } from '../utils/realmLogic';
 import {
   VictorianCorner,
   VictorianDivider,
   WaxSealIcon,
   SkeletonKeyIcon,
   PortalGatewayIcon,
+  CamelliaBlossomIcon,
 } from './VictorianOrnaments';
 import { X, ExternalLink, Play, Disc3, Check, Bookmark } from 'lucide-react';
 
@@ -33,7 +34,8 @@ export const PortalModal: React.FC<PortalModalProps> = ({
 
   if (!universe) return null;
 
-  const paragraphs = universe.description.split('\n\n').filter((p) => p.trim());
+  const isLynGarden = universe.category === 'lyn-tea-garden';
+  const narrativeBlocks = parseNarrativeBlocks(universe.description);
 
   return (
     <div
@@ -76,7 +78,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
             <div className="md:col-span-5 flex flex-col items-center">
               <div className="relative w-full max-w-[280px] sm:max-w-[320px] aspect-square rounded-lg p-2.5 bg-gradient-to-b from-[#C1A0AC]/30 via-[#16131F] to-[#9A8B91]/30 shadow-2xl border border-[#C1A0AC]/50">
                 <div className="relative w-full h-full rounded border border-[#C1A0AC]/30 overflow-hidden bg-[#16131F] flex items-center justify-center">
-                  {imageLoaded ? (
+                  {universe.imageUrl && imageLoaded ? (
                     <img
                       src={universe.imageUrl}
                       alt={universe.name}
@@ -86,13 +88,26 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                     />
                   ) : (
                     /* Elegant Victorian Fallback Frame */
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#16131F] to-[#1c1827]">
-                      <SkeletonKeyIcon size={48} className="text-[#C1A0AC] mb-3 opacity-80" />
+                    <div
+                      className={`w-full h-full flex flex-col items-center justify-center p-6 text-center relative ${
+                        isLynGarden
+                          ? 'bg-gradient-to-b from-[#1f1526] via-[#16131F] to-[#221627]'
+                          : 'bg-gradient-to-b from-[#16131F] to-[#1c1827]'
+                      }`}
+                    >
+                      {isLynGarden && (
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(217,139,160,0.18)_0%,transparent_70%)] pointer-events-none" />
+                      )}
+                      {isLynGarden ? (
+                        <CamelliaBlossomIcon size={54} className="text-[#E6A4B6] mb-3 opacity-90" />
+                      ) : (
+                        <SkeletonKeyIcon size={48} className="text-[#C1A0AC] mb-3 opacity-80" />
+                      )}
                       <h4 className="font-playfair text-sm font-semibold text-[#F0D9E4]">
-                        Chân Dung Vũ Trụ
-                      </h4>
-                      <p className="text-[11px] font-lora italic text-[#9A8B91] mt-1">
                         {universe.name}
+                      </h4>
+                      <p className="text-[11px] font-lora italic text-[#9A8B91] mt-1.5">
+                        Chân dung đang lưu giữ
                       </p>
                     </div>
                   )}
@@ -219,70 +234,67 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 </div>
               )}
 
-              {/* Introduction Story with Editorial Drop Caps, Author Notices, and Poetic Stanzas */}
+              {/* Introduction Story with Editorial Drop Caps, Epigraphs, Author Notices, and Poetic Stanzas */}
               <div className="prose prose-invert max-w-none text-sm text-[#D1C5CC] space-y-5 font-lora leading-relaxed">
-                {(() => {
-                  const isDivider = (text: string) => /^-{5,}$/.test(text.trim());
-                  const dividerIndex = paragraphs.findIndex(isDivider);
-                  const isPoemBlock = (text: string) =>
-                    text.includes('Hỡi ân nhân') || text.includes('Gương kia');
-                  const firstIsPoem = paragraphs.length > 0 && isPoemBlock(paragraphs[0]);
+                {narrativeBlocks.map((block, i) => {
+                  if (block.type === 'divider') {
+                    return <VictorianDivider key={i} className="w-36 max-w-full mx-auto my-5" />;
+                  }
 
-                  return paragraphs.map((p, i) => {
-                    if (isDivider(p)) {
-                      return <VictorianDivider key={i} className="w-36 max-w-full my-5" />;
-                    }
+                  if (block.type === 'notice') {
+                    return (
+                      <div
+                        key={i}
+                        className={`p-3.5 sm:p-4 rounded-lg border ${
+                          block.isWarning
+                            ? 'bg-[#C1A0AC]/12 border-[#C1A0AC]/45 text-[#F0D9E4] font-serif text-center tracking-wide'
+                            : 'bg-[#16131F]/80 border-[#9A8B91]/30 text-[#D1C5CC] italic'
+                        }`}
+                      >
+                        <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed m-0">
+                          {block.text}
+                        </p>
+                      </div>
+                    );
+                  }
 
-                    if (dividerIndex > 0 && i < dividerIndex) {
-                      const isWarning = p.trim().startsWith('!!!');
-                      return (
-                        <div
-                          key={i}
-                          className={`p-3.5 sm:p-4 rounded-lg border ${
-                            isWarning
-                              ? 'bg-[#C1A0AC]/12 border-[#C1A0AC]/45 text-[#F0D9E4] font-serif text-center tracking-wide'
-                              : 'bg-[#16131F]/80 border-[#9A8B91]/30 text-[#D1C5CC] italic'
-                          }`}
-                        >
-                          <p className="whitespace-pre-line text-xs sm:text-sm leading-relaxed m-0">
-                            {p}
-                          </p>
-                        </div>
-                      );
-                    }
-
-                    if (isPoemBlock(p)) {
-                      return (
-                        <div
-                          key={i}
-                          className="p-4 sm:p-5 rounded-r-xl bg-[#16131F]/90 border-l-2 border-[#C1A0AC] shadow-[inset_0_0_20px_rgba(193,160,172,0.1)] my-4"
-                        >
-                          <p className="whitespace-pre-line font-serif italic text-[#F0D9E4] text-sm sm:text-base leading-relaxed tracking-wide">
-                            {p}
-                          </p>
-                        </div>
-                      );
-                    }
-
-                    const shouldDropCap =
-                      dividerIndex > 0
-                        ? i === dividerIndex + 1
-                        : (!firstIsPoem && i === 0) || (firstIsPoem && i === 1);
-
+                  if (block.type === 'epigraph') {
                     return (
                       <p
                         key={i}
-                        className={
-                          shouldDropCap
-                            ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
-                            : ''
-                        }
+                        className="text-center font-playfair italic text-[#F0D9E4] text-base sm:text-lg tracking-wide py-1"
                       >
-                        {p}
+                        {block.text}
                       </p>
                     );
-                  });
-                })()}
+                  }
+
+                  if (block.type === 'poem') {
+                    return (
+                      <div
+                        key={i}
+                        className="p-4 sm:p-5 rounded-r-xl bg-[#16131F]/90 border-l-2 border-[#C1A0AC] shadow-[inset_0_0_20px_rgba(193,160,172,0.1)] my-4"
+                      >
+                        <p className="whitespace-pre-line font-serif italic text-[#F0D9E4] text-sm sm:text-base leading-relaxed tracking-wide">
+                          {block.text}
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <p
+                      key={i}
+                      className={
+                        block.dropCap
+                          ? 'first-letter:text-4xl first-letter:font-playfair first-letter:font-bold first-letter:float-left first-letter:mr-2.5 first-letter:text-[#F0D9E4] first-letter:leading-none'
+                          : ''
+                      }
+                    >
+                      {block.text}
+                    </p>
+                  );
+                })}
               </div>
             </div>
           </div>

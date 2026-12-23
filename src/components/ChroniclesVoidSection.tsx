@@ -31,6 +31,9 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
     '𝚁𝚎𝚊𝚕𝚖 𝙾𝚏 𝚅𝚒𝚌𝚌𝚘',
     '𝐋𝐎𝐋𝐈𝐑𝐎𝐂𝐊 𝐎𝐖 (𝐒𝐄𝐀𝐒𝐎𝐍 𝟏 + 𝟐)',
     '𝐎𝐡 𝐒𝐚𝐲 𝐈𝐭 𝐃𝐢𝐭𝐭𝐨 - Đồng Ý Với Mình Nhé',
+    '"My beloved..." (Góc Vườn Trà Của Lyn)',
+    'DESCENDANTS OW (Góc Vườn Trà Của Lyn)',
+    "L'estate Italiana, You And I (Góc Vườn Trà Của Lyn)",
   ];
 
   const handleSubmitWhisper = (e: React.FormEvent) => {
@@ -219,6 +222,9 @@ export const ChroniclesVoidSection: React.FC<ChroniclesVoidSectionProps> = ({
               <option value="VICCO">Realm Of Vicco</option>
               <option value="LOLIROCK">LoliRock OW</option>
               <option value="DITTO">Oh Say It Ditto</option>
+              <option value="My beloved">"My beloved..."</option>
+              <option value="DESCENDANTS">DESCENDANTS OW</option>
+              <option value="Italiana">L'estate Italiana, You And I</option>
               <option value="Hư Vô">Hư Vô Địa Vực</option>
             </select>
           </div>

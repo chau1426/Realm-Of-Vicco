@@ -29,7 +29,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
   const progressPercent = calcAudioProgressPercent(currentTime, duration);
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 max-w-sm w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all overflow-hidden group/mini">
+    <div className="fixed bottom-4 left-4 z-40 max-w-xs w-[calc(100vw-2rem)] sm:w-80 backdrop-blur-xl bg-[#16131F]/95 border border-[#C1A0AC]/40 rounded-xl p-3 shadow-[0_8px_32px_rgba(0,0,0,0.8)] transition-all overflow-hidden group/mini">
       {/* Micro Progress Bar across bottom */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-[#16131F]/60">
         <div
@@ -43,6 +43,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           onClick={onOpenMusicRoom}
           className="group relative w-10 h-10 rounded-full border border-[#C1A0AC]/50 bg-[#16131F] flex items-center justify-center shrink-0 cursor-pointer overflow-hidden"
           title="Mở Thính Phòng Nhạc"
+          aria-label="Mở Thính Phòng Nhạc"
         >
           <Disc3
             size={22}
@@ -61,10 +62,12 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({
           <h5 className="font-serif text-xs font-semibold text-[#F0D9E4] truncate">
             {track.title}
           </h5>
-          <div className="flex items-center gap-1.5 text-[10px] text-[#9A8B91] font-mono">
-            <span className="font-lora italic truncate max-w-[90px]">{track.artist}</span>
-            <span>·</span>
-            <span>{formatAudioTime(currentTime)} / {formatAudioTime(duration)}</span>
+          <div className="flex items-center gap-1.5 text-[10px] text-[#9A8B91] font-mono min-w-0">
+            <span className="font-lora italic truncate min-w-0">{track.artist}</span>
+            <span className="shrink-0">·</span>
+            <span className="whitespace-nowrap shrink-0 tabular-nums">
+              {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
+            </span>
           </div>
         </div>
 

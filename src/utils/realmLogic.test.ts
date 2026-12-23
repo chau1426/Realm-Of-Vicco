@@ -30,10 +30,12 @@ import {
   getStartupRecoveryCommand,
   decideOnErrorAction,
   pickRandomUniverse,
+  formatUniverseExcerpt,
+  parseNarrativeBlocks,
   UniverseProfile,
   Track,
 } from './realmLogic';
-import { UNIVERSES_DATA, TRACKS_DATA } from '../data/universeData';
+import { UNIVERSES_DATA, TRACKS_DATA, LYN_TEA_GARDEN_META } from '../data/universeData';
 
 const mockUniverses: UniverseProfile[] = [
   {
@@ -588,7 +590,10 @@ test('UNIVERSES_DATA includes LoliRock OW derivative profile and supports Unicod
   assert.equal(lolirock.imageUrl, '/assets/aistudio/lolirock_ow_86931095');
   assert.equal(lolirock.youtubeId, '8TX_2EcFXrk');
   assert.equal(lolirock.themeSongUrl, 'https://youtu.be/8TX_2EcFXrk?si=ssiI9K4vHyMQPjuS');
-  assert.equal(lolirock.teleportUrl, undefined);
+  assert.equal(
+    lolirock.teleportUrl,
+    'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221EsGADR_Yo0rClh2F0gjZdRC-ZVkPAlgJ%22%5D,%22action%22:%22open%22,%22userId%22:%22104716956932586584531%22,%22resourceKeys%22:%7B%7D%7D'
+  );
   assert.equal(
     lolirock.description,
     'Phần giới thiệu bị Amaru ăn mất rồi, mọi người đợi Vic viết lại nha.'
@@ -651,9 +656,117 @@ test('UNIVERSES_DATA includes Oh Say It Ditto exclusive profile and supports Uni
   assert.equal(by2000s.length, 1);
   assert.equal(by2000s[0].id, 'oh-say-it-ditto');
 
-  // Shared tag #Họcđường matches both Twisted Wonderland and Oh Say It Ditto
+  // Shared tag #Họcđường matches Twisted Wonderland, Oh Say It Ditto, and DESCENDANTS OW
   const bySchool = filterUniverses(UNIVERSES_DATA, '', '#Họcđường', 'all');
-  assert.equal(bySchool.length, 2);
+  assert.equal(bySchool.length, 3);
+});
+
+test('LYN_TEA_GARDEN_META and UNIVERSES_DATA contain GÓC VƯỜN TRÀ CỦA LYN and its 3 profiles', () => {
+  assert.equal(LYN_TEA_GARDEN_META.title, 'GÓC VƯỜN TRÀ CỦA LYN');
+  assert.deepEqual(LYN_TEA_GARDEN_META.introParagraphs, [
+    'Ngọn lửa đỏ hồng đã thiêu rụi một góc vườn trà, thật may mà Lyn vẫn còn hạt giống hoa trà để trồng lại.',
+    'Gửi lời cảm ơn chân thành nhất tới Alkolyn mến thương của Vicco.',
+  ]);
+
+  const lynUniverses = filterUniverses(UNIVERSES_DATA, '', null, 'lyn-tea-garden');
+  assert.equal(lynUniverses.length, 3);
+  assert.deepEqual(
+    lynUniverses.map((u) => u.id),
+    ['my-beloved', 'descendants-ow', 'lestate-italiana-you-and-i']
+  );
+
+  // 1. "My beloved..."
+  const myBeloved = lynUniverses[0];
+  assert.equal(myBeloved.name, '"My beloved..."');
+  assert.equal(myBeloved.categoryLabel, 'Góc Vườn Trà Của Lyn');
+  assert.equal(myBeloved.imageUrl, '/assets/aistudio/moodboard_for_Valdemar_998eb46a.png');
+  assert.equal(myBeloved.youtubeId, 'DeumyOzKqgI');
+  assert.equal(myBeloved.themeSongUrl, 'https://youtu.be/DeumyOzKqgI?si=KFDJpJVRfZHSmAdb');
+  assert.equal(
+    myBeloved.teleportUrl,
+    'https://aistudio.google.com/app/u/6/prompts/1A5flEgqZsq8trXLrFeFj9rlEufo54eMa'
+  );
+  assert.deepEqual(myBeloved.tags, [
+    '#Fantasy',
+    '#DarkRomance',
+    '#Bạolực',
+    '#Slowburn',
+    '#Usercóthểthuộcbấtkìgiớitínhnào',
+  ]);
+  assert.ok(myBeloved.description.includes('Valdemar Ødegaard'));
+
+  // 2. DESCENDANTS OW
+  const descendants = lynUniverses[1];
+  assert.equal(descendants.name, 'DESCENDANTS OW');
+  assert.equal(descendants.imageUrl, '/assets/aistudio/descendants_2d5cedc0.png');
+  assert.equal(descendants.youtubeId, 'lX6g_cm2rM4');
+  assert.equal(descendants.themeSongUrl, 'https://youtu.be/lX6g_cm2rM4?si=hc43bWfVdygi8085');
+  assert.equal(
+    descendants.teleportUrl,
+    'https://aistudio.google.com/app/u/6/prompts/1TWWqlxDccRXqfphsNZ_Z-yJGHTjIHHL4'
+  );
+  assert.deepEqual(descendants.tags, ['#Openworld', '#Fantasy', '#Họcđường', '#Đờithường']);
+  assert.ok(descendants.description.includes('Auradon Prep'));
+
+  // 3. L'estate Italiana, You And I
+  const italiana = lynUniverses[2];
+  assert.equal(italiana.name, "L'estate Italiana, You And I");
+  assert.equal(italiana.imageUrl, '/assets/aistudio/Italian_guy_and_girl_9a33558e.png');
+  assert.equal(italiana.youtubeId, 'IZNvM8QZ2q8');
+  assert.equal(italiana.themeSongUrl, 'https://youtu.be/IZNvM8QZ2q8?si=ndE-7SAr6Jq7NeN4');
+  assert.equal(
+    italiana.teleportUrl,
+    'https://aistudio.google.com/app/u/6/prompts/1y2md7HMwuN938srgm3U1uoJDdtVTAqsA'
+  );
+  assert.deepEqual(italiana.tags, [
+    '#Usercóthểthuộcbấtkìgiớitínhnào',
+    '#Gàbôngđángyêu',
+    '#Đờithường',
+    '#Hiệnđại',
+    '#Healing',
+    '#MùahètạinướcÝ',
+  ]);
+  assert.ok(italiana.description.includes('Isaaco Sivestri'));
+
+  // Search and tag filtering inside lyn-tea-garden
+  assert.equal(filterUniverses(UNIVERSES_DATA, 'Valdemar', null, 'lyn-tea-garden').length, 1);
+  assert.equal(filterUniverses(UNIVERSES_DATA, '', '#DarkRomance', 'all')[0]?.id, 'my-beloved');
+  assert.equal(
+    filterUniverses(UNIVERSES_DATA, '', '#MùahètạinướcÝ', 'all')[0]?.id,
+    'lestate-italiana-you-and-i'
+  );
+});
+
+test('formatUniverseExcerpt strips divider lines and parseNarrativeBlocks handles paired dividers and epigraphs', () => {
+  const myBeloved = UNIVERSES_DATA.find((u) => u.id === 'my-beloved')!;
+  const excerpt = formatUniverseExcerpt(myBeloved.description);
+  assert.equal(excerpt.includes('_____'), false);
+  assert.ok(excerpt.startsWith('"Dấu yêu của tôi..."'));
+
+  const myBelovedBlocks = parseNarrativeBlocks(myBeloved.description);
+  assert.equal(myBelovedBlocks[0].type, 'divider');
+  assert.deepEqual(myBelovedBlocks[1], { type: 'epigraph', text: '"Dấu yêu của tôi..."' });
+  assert.equal(myBelovedBlocks[2].type, 'divider');
+  assert.equal(myBelovedBlocks[3].type, 'paragraph');
+  if (myBelovedBlocks[3].type === 'paragraph') {
+    assert.equal(myBelovedBlocks[3].dropCap, true);
+    assert.ok(myBelovedBlocks[3].text.startsWith('Gia tộc Ødegaard'));
+  }
+
+  const italiana = UNIVERSES_DATA.find((u) => u.id === 'lestate-italiana-you-and-i')!;
+  const italianaBlocks = parseNarrativeBlocks(italiana.description);
+  assert.equal(italianaBlocks[0].type, 'notice');
+  assert.equal(italianaBlocks[1].type, 'divider');
+  assert.deepEqual(italianaBlocks[2], {
+    type: 'epigraph',
+    text: 'Mùa hè nước Ý, mùa hè của đôi ta.',
+  });
+  assert.equal(italianaBlocks[3].type, 'divider');
+  assert.equal(italianaBlocks[4].type, 'paragraph');
+  if (italianaBlocks[4].type === 'paragraph') {
+    assert.equal(italianaBlocks[4].dropCap, true);
+    assert.ok(italianaBlocks[4].text.startsWith('Liguria'));
+  }
 });
 
 

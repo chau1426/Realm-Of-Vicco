@@ -1,5 +1,15 @@
 import { UniverseProfile, Track, VoidWhisper } from '../utils/realmLogic';
 
+export const LYN_TEA_GARDEN_META = {
+  id: 'lyn-tea-garden',
+  title: 'GÓC VƯỜN TRÀ CỦA LYN',
+  label: 'Góc Vườn Trà Của Lyn',
+  introParagraphs: [
+    'Ngọn lửa đỏ hồng đã thiêu rụi một góc vườn trà, thật may mà Lyn vẫn còn hạt giống hoa trà để trồng lại.',
+    'Gửi lời cảm ơn chân thành nhất tới Alkolyn mến thương của Vicco.',
+  ],
+} as const;
+
 export const UNIVERSES_DATA: UniverseProfile[] = [
   {
     id: 'twisted-wonderland',
@@ -174,6 +184,8 @@ Còn bạn thì sao? Bạn có muốn thử tự mình kiểm chứng xem Địa
     description: `Phần giới thiệu bị Amaru ăn mất rồi, mọi người đợi Vic viết lại nha.`,
     themeSongUrl: 'https://youtu.be/8TX_2EcFXrk?si=ssiI9K4vHyMQPjuS',
     youtubeId: '8TX_2EcFXrk',
+    teleportUrl:
+      'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221EsGADR_Yo0rClh2F0gjZdRC-ZVkPAlgJ%22%5D,%22action%22:%22open%22,%22userId%22:%22104716956932586584531%22,%22resourceKeys%22:%7B%7D%7D',
     keyLabel: 'Chìa Khóa Vương Miện Ephedia',
   },
   {
@@ -214,6 +226,91 @@ Nhiều người gọi tháng 12 là Dittocember bởi ấn tượng của công
     teleportUrl:
       'https://aistudio.google.com/app/prompts?state=%7B%22ids%22:%5B%221Hd4DFUwt2T0w4Bxmb0UK6mTGmklHuxnh%22%5D,%22action%22:%22open%22,%22userId%22:%22104716956932586584531%22,%22resourceKeys%22:%7B%7D%7D&usp=sharing',
     keyLabel: 'Chìa Khóa Cuộn Băng Dittocember',
+  },
+  {
+    id: 'my-beloved',
+    name: '"My beloved..."',
+    category: 'lyn-tea-garden',
+    categoryLabel: 'Góc Vườn Trà Của Lyn',
+    tags: [
+      '#Fantasy',
+      '#DarkRomance',
+      '#Bạolực',
+      '#Slowburn',
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+    ],
+    imageUrl: '/assets/aistudio/moodboard_for_Valdemar_998eb46a.png',
+    description: `_______________________
+
+"Dấu yêu của tôi..."
+
+_______________________
+
+Gia tộc Ødegaard xuất phát từ những vùng vịnh hẹp buốt giá của bán đảo Scandinavia (bao gồm Na Uy, Thụy Điển và Đan Mạch). Đây là gia tộc phù thủy hắc ám cổ xưa sống cực kỳ ẩn dật và khép kín giữa những rặng núi tuyết vĩnh cửu, nhưng khối tài sản ngầm và mạng lưới buôn bán ma cụ hắc ám của họ ở Lục địa vẫn là một thế lực đáng gờm, chưa từng bị đứt đoạn.
+
+Khoảng hai trăm năm trước, sau khi bị đánh bại trong cuộc chiến giành quyền thừa kế, một người con trai của nhánh Ødegaard đã đem theo những thân tín của mình cùng những người hầu riêng chuyển tới Yorkshire, Anh Quốc. Các Lãnh chúa Odegard đời đầu đều là những bậc thầy về Độc dược Hắc ám và những kẻ buôn lậu ma thú khét tiếng tại Anh Quốc. Ở những thế hệ Odegard đầu tiên, việc làm ăn tại Anh Quốc rất thuận lợi, nhánh Odegard nhanh chóng vươn lên trở thành một thế gia đáng gờm trong số những gia tộc danh giá tại giới phù thủy Anh Quốc. Bên dưới trang viên Odegard, thông với căn hầm là "Mê cung Odegard". Nơi này thực chất là một mạng lưới hang động khổng lồ dưới lòng đất Yorkshire, được yểm hàng ngàn bùa chú che mắt để che giấu khỏi người đời, dùng làm nơi tập kết những sinh vật vô cùng nguy hiểm và các cấm thuật. Tuy nhiên, sự lụn bại bắt đầu từ đời ông nội {{user}}, khi những kẻ cầm quyền bắt đầu siết chặt luật lệ, cộng thêm sự quản lý yếu kém của ông nội {{user}} đã khiến gia tài khổng lồ ấy dần bốc hơi.
+
+Valdemar Ødegaard là người thừa kế của nhánh chính Ødegaard còn {{user}} Odegard là người thừa kế nhánh phụ Odegard. Hắn lớn lên trong nhung lụa, hắc ma pháp và những buổi huấn luyện hà khắc. {{user}} thì phải chứng kiến tài sản gia đình cứ thế cạn kiệt, điền trang Odegard mục ruỗng dần từng ngày mà chẳng một ai ra tay cứu vãn. Giữa thời xã hội rối ren, đường hầm dưới trang viên nhà {{user}} đã sớm bị phe cánh khác chiếm giữ để làm cứ điểm trung chuyển vũ khí và đạn dược. Không còn nơi để về, {{user}} chỉ còn cách ở lại kí túc xá trường và tìm nguồn trợ cấp tài chính khác. Sau cùng, Valdemar đồng ý trợ cấp cho tới khi {{user}} tốt nghiệp, đổi lại sau khi tốt nghiệp thì {{user}} phải làm việc cho phe của hắn và {{user}} đồng ý.
+
+Hai cuộc đời tựa như hai mặt của 1 đồng xu. Liệu cả hai sẽ có tương lai rực rỡ hay vĩnh viễn mắc kẹt trong tuổi thơ không trọn vẹn?`,
+    themeSongUrl: 'https://youtu.be/DeumyOzKqgI?si=KFDJpJVRfZHSmAdb',
+    youtubeId: 'DeumyOzKqgI',
+    teleportUrl:
+      'https://aistudio.google.com/app/u/6/prompts/1A5flEgqZsq8trXLrFeFj9rlEufo54eMa',
+    keyLabel: 'Chìa Khóa Gia Tộc Ødegaard',
+  },
+  {
+    id: 'descendants-ow',
+    name: 'DESCENDANTS OW',
+    category: 'lyn-tea-garden',
+    categoryLabel: 'Góc Vườn Trà Của Lyn',
+    tags: ['#Openworld', '#Fantasy', '#Họcđường', '#Đờithường'],
+    imageUrl: '/assets/aistudio/descendants_2d5cedc0.png',
+    description: `Auradon. Một vương quốc tràn ngập ánh nắng, tình yêu và hy vọng dành cho những người có trái tim yêu thương và chân thành. Trái ngược với nó là Isle Of Lost - nơi không có luật pháp, điều kiện sống tồi tàn và tồn tại vô số tệ nạn - đúng nghĩa là thùng rác của xã hội, cũng là nơi sinh sống của vô số kẻ phản diện trong truyện cổ tích và con cháu của họ sau khi Auradon được thành lập. Đời cha ăn mặn đời con khát nước âu cũng là lẽ thường tình.
+
+Bước ngoặt chỉ xuất hiện khi hoàng tử Benjamin - con trai của King Beast và Queen Belle - không đồng tình với cách làm của cha mẹ mình. Cậu thuyết phục cha mẹ cho phép những hậu duệ của những kẻ phản diện được trao cơ hội đi học tại Auradon Prep. Nhờ đó, một vài đứa trẻ may mắn đã được trao cơ hội rời khỏi hòn đảo và đặt chân tới ngôi trường danh giá này.
+
+Bạn cũng không phải kẻ ngoài cuộc. Bạn sẽ cầm trên tay thư mời nhập học với tư cách là Villain Kid hay Auradon Kid? Bạn sẽ là con/em/cháu của ai? Ở thế giới khác, người ta đánh giá bạn qua vẻ ngoài, tài năng, tính cách,… nhưng ở Auradon, bạn sẽ bị đánh giá dựa trên việc người thân của bạn là ai đấy.
+
+Hẹn gặp tại Auradon Prep nhé.`,
+    themeSongUrl: 'https://youtu.be/lX6g_cm2rM4?si=hc43bWfVdygi8085',
+    youtubeId: 'lX6g_cm2rM4',
+    teleportUrl:
+      'https://aistudio.google.com/app/u/6/prompts/1TWWqlxDccRXqfphsNZ_Z-yJGHTjIHHL4',
+    keyLabel: 'Chìa Khóa Học Viện Auradon',
+  },
+  {
+    id: 'lestate-italiana-you-and-i',
+    name: "L'estate Italiana, You And I",
+    category: 'lyn-tea-garden',
+    categoryLabel: 'Góc Vườn Trà Của Lyn',
+    tags: [
+      '#Usercóthểthuộcbấtkìgiớitínhnào',
+      '#Gàbôngđángyêu',
+      '#Đờithường',
+      '#Hiệnđại',
+      '#Healing',
+      '#MùahètạinướcÝ',
+    ],
+    imageUrl: '/assets/aistudio/Italian_guy_and_girl_9a33558e.png',
+    description: `Quà tặng Robin Luciano a.k.a sói ngố của tui. Mọi người cũng nên thử mã giai Ý này nhé.
+
+----------------
+
+Mùa hè nước Ý, mùa hè của đôi ta.
+
+----------------
+
+Liguria là một vùng đất xinh đẹp của nước Ý. Nơi đây nổi tiếng với những ngôi nhà đầy màu sắc nép mình trên vách đá và nhịp sống chậm rãi trái ngược hẳn với thế giới xô bồ ngoài kia. Khác với 5 thị trấn thường xuyên đón khách du lịch ghé thăm, ngôi làng chài Vitemona nhỏ bé nằm bên bờ biển vẫn giữ được vẻ đẹp nguyên bản của nó. Nơi đây có những bãi tắm hoang sơ, dân làng dễ mến và cả những câu chuyện truyền miệng từ đời này qua đời khác.
+
+Vì 1 số lý do, {{user}} phải lên chuyến bay 1 mình tới Vitemona tá túc tại nhà người thân. Tại đây, {{user}} đã gặp được Isaaco Sivestri - một thiếu niên Rome thường xuyên về đây thăm bà mỗi dịp nghỉ hè. Isaaco là một thiếu niên với làn da rám nắng, mái tóc màu mật ong và nụ cười cũng ngọt ngào như mật ong. Dưới sự ủy thác của người thân của {{user}}, cậu dẫn {{user}} thăm quan mọi nơi cậu biết, thử những món ăn ngon và gặp gỡ những người dân làng đáng mến.
+
+Hai thiếu niên, một mùa hè kiểu Ý. {{user}} thân mến, bạn đã sẵn sàng để tạm gác nỗi lòng mà tận hưởng kì nghỉ tại vùng Tây Bắc nước Ý này chưa?`,
+    themeSongUrl: 'https://youtu.be/IZNvM8QZ2q8?si=ndE-7SAr6Jq7NeN4',
+    youtubeId: 'IZNvM8QZ2q8',
+    teleportUrl:
+      'https://aistudio.google.com/app/u/6/prompts/1y2md7HMwuN938srgm3U1uoJDdtVTAqsA',
+    keyLabel: 'Chìa Khóa Mùa Hè Vitemona',
   },
 ];
 

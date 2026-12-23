@@ -1,6 +1,6 @@
 /**
  * Web Audio API Engine for REALM OF VICCO
- * Provides authentic vintage vinyl needle crackle simulation and ethereal ambient tone generator.
+ * Provides authentic vintage vinyl needle crackle simulation and volume chime feedback.
  */
 
 class RealmAudioEngine {
@@ -11,11 +11,16 @@ class RealmAudioEngine {
   private crackleVolume = 0.25;
 
   private initContext() {
+    if (typeof window === 'undefined') return;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.ctx = new AudioCtx();
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
   }

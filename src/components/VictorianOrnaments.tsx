@@ -253,3 +253,35 @@ export const MysteriousAntiqueLock: React.FC<{
     </div>
   );
 };
+
+/**
+ * Victorian Botanical Camellia Blossom Ornament (Hoa Trà)
+ * Delicate layered petals & tea leaves for Góc Vườn Trà Của Lyn
+ */
+export const CamelliaBlossomIcon: React.FC<{
+  className?: string;
+  size?: number;
+  color?: string;
+}> = ({ className = '', size = 24, color = 'currentColor' }) => (
+  <svg
+    viewBox="0 0 36 36"
+    width={size}
+    height={size}
+    className={`inline-block select-none ${className}`}
+    fill="none"
+    stroke={color}
+    strokeWidth="1.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {/* Subtle tea leaves flanking the bloom */}
+    <path d="M7 26 C 4 21, 5 16, 10 15" strokeOpacity="0.65" />
+    <path d="M29 26 C 32 21, 31 16, 26 15" strokeOpacity="0.65" />
+    {/* Outer layered camellia petals */}
+    <path d="M18 5 C 22 7, 24 11, 21 15 C 25 13, 29 15, 29 19 C 29 23, 25 26, 21 24 C 23 28, 20 31, 18 31 C 16 31, 13 28, 15 24 C 11 26, 7 23, 7 19 C 7 15, 11 13, 15 15 C 12 11, 14 7, 18 5 Z" />
+    {/* Inner rose-like camellia whorl */}
+    <path d="M18 11 C 21 12, 23 15, 22 18 C 21 21, 19 23, 16 22 C 13 21, 12 18, 14 15 C 15 13, 17 12, 19 14 C 20 15, 20 18, 18 19 C 16 19, 15 17, 16.5 16" strokeWidth="1.2" strokeOpacity="0.85" />
+    <circle cx="18" cy="17.5" r="1.2" fill={color} stroke="none" />
+  </svg>
+);
+

@@ -92,7 +92,9 @@ const BG_IMAGES: Record<
 
 export default function App() {
   // Navigation section
-  const [currentSection, setCurrentSection] = useState<'foyer' | 'multiverse' | 'music' | 'chronicles'>('foyer');
+  const [currentSection, setCurrentSection] = useState<
+    'foyer' | 'multiverse' | 'music' | 'chronicles'
+  >('foyer');
 
   // Background Theme Mode (Lullaby · Abyssal · Nocturne · Ethereal)
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(() => {
@@ -402,27 +404,27 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Handle Adaptive Navigation: update track when navigating if enabled (never interrupt when opening Music Room)
+  // Handle Adaptive Navigation Music
   const handleNavigate = (section: 'foyer' | 'multiverse' | 'music' | 'chronicles') => {
     setCurrentSection(section);
+
     if (isAdaptiveNav && section !== 'music') {
       const suitedTrackIndex = getAdaptiveTrackIndex(section, TRACKS_DATA);
       setCurrentTrackIndex(suitedTrackIndex);
     }
 
-    // Scroll to section smoothly
-    const elementId =
-      section === 'foyer'
-        ? 'root'
-        : section === 'multiverse'
-        ? 'multiverse-section'
-        : section === 'music'
-        ? 'music-room-section'
-        : 'chronicles-section';
+    const sectionIds: Record<string, string> = {
+      foyer: 'root',
+      multiverse: 'multiverse-section',
+      music: 'music-room-section',
+      chronicles: 'chronicles-section',
+    };
 
-    const el = document.getElementById(elementId);
+    const el = document.getElementById(sectionIds[section]);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (section === 'foyer') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
