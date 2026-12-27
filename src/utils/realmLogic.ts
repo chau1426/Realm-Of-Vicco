@@ -696,6 +696,68 @@ export function pickRandomUniverse(
   return candidates[index] || candidates[0];
 }
 
+export type RealmSectionId = 'foyer' | 'multiverse' | 'music' | 'chronicles';
+export type TransitionSoundType = 'knock' | 'bell';
+
+export interface SectionTransitionMeta {
+  section: RealmSectionId;
+  romanIndex: string;
+  title: string;
+  subtitle: string;
+  sound: TransitionSoundType;
+}
+
+const SECTION_TRANSITION_MAP: Record<RealmSectionId, SectionTransitionMeta> = {
+  foyer: {
+    section: 'foyer',
+    romanIndex: 'I',
+    title: 'TIỀN SẢNH HOÀNG GIA',
+    subtitle: 'Cánh cửa gỗ sồi cổ khẽ khép lại sau làn sương đêm…',
+    sound: 'knock',
+  },
+  multiverse: {
+    section: 'multiverse',
+    romanIndex: 'II',
+    title: 'ĐA VŨ TRỤ',
+    subtitle: 'Ba tiếng gõ vang lên trước cánh cổng muôn chiều không gian…',
+    sound: 'knock',
+  },
+  music: {
+    section: 'music',
+    romanIndex: 'III',
+    title: 'PHÒNG NHẠC ĐĨA THAN',
+    subtitle: 'Tiếng chuông đồng cổ ngân vang giữa thính phòng hoài niệm…',
+    sound: 'bell',
+  },
+  chronicles: {
+    section: 'chronicles',
+    romanIndex: 'IV',
+    title: 'VỀ ĐỊA VỰC',
+    subtitle: 'Hồi chuông xưa vọng qua hành lang sâu thẳm của cõi hư vô…',
+    sound: 'bell',
+  },
+};
+
+/**
+ * Returns the Gothic transition veil copy and procedural sound cue ('knock' or 'bell')
+ * associated with entering a destination section.
+ */
+export function getSectionTransitionMeta(section: RealmSectionId): SectionTransitionMeta {
+  return SECTION_TRANSITION_MAP[section] ?? SECTION_TRANSITION_MAP.foyer;
+}
+
+/**
+ * Determines whether navigating between two sections should play the mystical
+ * scene transition veil and sound effect.
+ */
+export function shouldTriggerSectionTransition(
+  from: RealmSectionId,
+  to: RealmSectionId
+): boolean {
+  return from !== to;
+}
+
+
 export type NarrativeBlock =
   | { type: 'divider' }
   | { type: 'notice'; text: string; isWarning: boolean }

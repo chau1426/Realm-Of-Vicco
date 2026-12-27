@@ -29,6 +29,10 @@ import {
   getStartupRecoveryCommand,
   decideOnErrorAction,
   pickRandomUniverse,
+  RealmSectionId,
+  SectionTransitionMeta,
+  getSectionTransitionMeta,
+  shouldTriggerSectionTransition,
 } from './utils/realmLogic';
 import {
   realmAudio,
@@ -47,6 +51,10 @@ import { PortalModal } from './components/PortalModal';
 import { GramophonePlayer } from './components/GramophonePlayer';
 import { MiniPlayer } from './components/MiniPlayer';
 import { ChroniclesVoidSection } from './components/ChroniclesVoidSection';
+import {
+  RealmTransitionOverlay,
+  TransitionPhase,
+} from './components/RealmTransitionOverlay';
 import { VictorianDivider, VictorianCorner, AntiqueKeyhole } from './components/VictorianOrnaments';
 import { ExternalLink, Sparkles, Moon, ArrowUp } from 'lucide-react';
 
@@ -91,10 +99,11 @@ const BG_IMAGES: Record<
 };
 
 export default function App() {
-  // Navigation section
-  const [currentSection, setCurrentSection] = useState<
-    'foyer' | 'multiverse' | 'music' | 'chronicles'
-  >('foyer');
+  // Navigation section & mystical scene transition state
+  const [currentSection, setCurrentSection] = useState<RealmSectionId>('foyer');
+  const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>('idle');
+  const [transitionMeta, setTransitionMeta] = useState<SectionTransitionMeta | null>(null);
+  const transitionTimersRef = useRef<number[]>([]);
 
   // Background Theme Mode (Lullaby · Abyssal · Nocturne · Ethereal)
   const [backgroundMode, setBackgroundMode] = useState<BackgroundMode>(() => {
@@ -404,28 +413,80 @@ export default function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Handle Adaptive Navigation Music
-  const handleNavigate = (section: 'foyer' | 'multiverse' | 'music' | 'chronicles') => {
-    setCurrentSection(section);
+  // Cleanup pending section transition timers on unmount
+  useEffect(() => {
+    return () => {
+      transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+      transitionTimersRef.current = [];
+    };
+  }, []);
 
-    if (isAdaptiveNav && section !== 'music') {
-      const suitedTrackIndex = getAdaptiveTrackIndex(section, TRACKS_DATA);
-      setCurrentTrackIndex(suitedTrackIndex);
-    }
-
-    const sectionIds: Record<string, string> = {
+  // Handle Mystical Gothic Scene Transition + Adaptive Navigation Music
+  const handleNavigate = (section: RealmSectionId) => {
+    const sectionIds: Record<RealmSectionId, string> = {
       foyer: 'root',
       multiverse: 'multiverse-section',
       music: 'music-room-section',
       chronicles: 'chronicles-section',
     };
 
-    const el = document.getElementById(sectionIds[section]);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else if (section === 'foyer') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const scrollToTarget = (instant: boolean) => {
+      const behavior: ScrollBehavior = instant ? 'auto' : 'smooth';
+      if (section === 'foyer') {
+        window.scrollTo({ top: 0, behavior });
+        return;
+      }
+      const el = document.getElementById(sectionIds[section]);
+      if (el) {
+        el.scrollIntoView({ behavior, block: 'start' });
+      }
+    };
+
+    const shouldTransition = shouldTriggerSectionTransition(currentSection, section);
+
+    if (!shouldTransition) {
+      scrollToTarget(false);
+      return;
     }
+
+    // Cancel any in-flight transition timers so rapid navigation stays crisp
+    transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+    transitionTimersRef.current = [];
+
+    const meta = getSectionTransitionMeta(section);
+
+    // Play procedural antique oak door knock or Gothic bronze bell chime
+    const sfxVolume = volumeRef.current > 0 ? Math.max(0.48, volumeRef.current) : 0;
+    if (sfxVolume > 0) {
+      realmAudio.playSectionTransitionSound(meta.sound, sfxVolume);
+    }
+
+    setTransitionMeta(meta);
+    setTransitionPhase('entering');
+
+    // Switch active section & jump viewport while obsidian mist curtain fully covers view
+    const tSwitch = window.setTimeout(() => {
+      setCurrentSection(section);
+      if (isAdaptiveNav && section !== 'music') {
+        const suitedTrackIndex = getAdaptiveTrackIndex(section, TRACKS_DATA);
+        setCurrentTrackIndex(suitedTrackIndex);
+      }
+      scrollToTarget(true);
+    }, 340);
+
+    // Part the velvet curtains outward to reveal the destination chamber
+    const tExit = window.setTimeout(() => {
+      setTransitionPhase('exiting');
+    }, 480);
+
+    // Unmount overlay cleanly after parting completes
+    const tDone = window.setTimeout(() => {
+      setTransitionPhase('idle');
+      setTransitionMeta(null);
+      transitionTimersRef.current = [];
+    }, 1020);
+
+    transitionTimersRef.current = [tSwitch, tExit, tDone];
   };
 
   // Cycle Background Mode (Lullaby -> Abyssal -> Nocturne -> Ethereal -> Lullaby)
@@ -1148,7 +1209,7 @@ export default function App() {
             <div className="pt-4 border-t border-[#9A8B91]/15 text-[11px] text-[#9A8B91]/70 font-mono flex flex-wrap items-center justify-between gap-4">
               <span>Bản quyền © 2026 REALM OF VICCO · Victorian Gothic Multiverse Archive</span>
               <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={() => handleNavigate('foyer')}
                 className="hover:text-[#F0D9E4] flex items-center gap-1 cursor-pointer font-serif"
               >
                 <span>Trở về đỉnh Tiền Sảnh</span>
@@ -1158,6 +1219,9 @@ export default function App() {
           </div>
         </footer>
       </div>
+
+      {/* Mystical Gothic Scene Transition Veil */}
+      <RealmTransitionOverlay phase={transitionPhase} meta={transitionMeta} />
     </div>
   );
 }

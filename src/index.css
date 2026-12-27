@@ -172,4 +172,75 @@
   filter: drop-shadow(0 0 8px rgba(240, 217, 228, 0.65));
 }
 
+/* 4. Hiệu ứng chuyển cảnh kỳ bí giữa các phân khu (Compositor-only mist veil & crest) */
+@keyframes realmVeilMistDrift {
+  0% {
+    transform: translate3d(-3%, 0, 0) scale(1.02);
+    opacity: 0.38;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-2%, 1%, 0) scale(1.03);
+    opacity: 0.42;
+  }
+}
+
+.animate-realm-mist {
+  animation: realmVeilMistDrift 2.4s ease-in-out infinite;
+}
+
+@keyframes realmCrestReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-realm-crest {
+  animation: realmCrestReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes realmAstrolabeSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-astrolabe-slow {
+  animation: realmAstrolabeSpin 18s linear infinite;
+}
+
+@keyframes realmVeilFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-realm-veil-in {
+  animation: realmVeilFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-realm-mist,
+  .animate-realm-crest,
+  .animate-astrolabe-slow,
+  .animate-realm-veil-in {
+    animation: none !important;
+  }
+}
+
+
 

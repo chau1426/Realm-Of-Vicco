@@ -32,6 +32,8 @@ import {
   pickRandomUniverse,
   formatUniverseExcerpt,
   parseNarrativeBlocks,
+  getSectionTransitionMeta,
+  shouldTriggerSectionTransition,
   UniverseProfile,
   Track,
 } from './realmLogic';
@@ -638,7 +640,7 @@ test('UNIVERSES_DATA includes Oh Say It Ditto exclusive profile and supports Uni
     '#Usercóthểthuộcbấtkìgiớitínhnào',
     '#Hộibạnthân',
     '#Comingofage',
-    '#Girlhood(?)',
+    '#Girlhood',
     '#Nostalgia',
     '#Họcđường',
     '#2000s',
@@ -650,6 +652,12 @@ test('UNIVERSES_DATA includes Oh Say It Ditto exclusive profile and supports Uni
   const byName = filterUniverses(UNIVERSES_DATA, 'oh say it ditto', null, 'exclusive');
   assert.equal(byName.length, 1);
   assert.equal(byName[0].id, 'oh-say-it-ditto');
+
+  // Filtering by #Girlhood matches Oh Say It Ditto and old #Girlhood(?) no longer matches
+  const byGirlhood = filterUniverses(UNIVERSES_DATA, '', '#Girlhood', 'all');
+  assert.equal(byGirlhood.length, 1);
+  assert.equal(byGirlhood[0].id, 'oh-say-it-ditto');
+  assert.equal(filterUniverses(UNIVERSES_DATA, '', '#Girlhood(?)', 'all').length, 0);
 
   // Filtering by unique tag #2000s matches Oh Say It Ditto
   const by2000s = filterUniverses(UNIVERSES_DATA, '', '#2000s', 'all');
@@ -692,6 +700,7 @@ test('LYN_TEA_GARDEN_META and UNIVERSES_DATA contain GÓC VƯỜN TRÀ CỦA LYN
     '#Bạolực',
     '#Slowburn',
     '#Usercóthểthuộcbấtkìgiớitínhnào',
+    '#Charlẻ',
   ]);
   assert.ok(myBeloved.description.includes('Valdemar Ødegaard'));
 
@@ -725,6 +734,7 @@ test('LYN_TEA_GARDEN_META and UNIVERSES_DATA contain GÓC VƯỜN TRÀ CỦA LYN
     '#Hiệnđại',
     '#Healing',
     '#MùahètạinướcÝ',
+    '#Charlẻ',
   ]);
   assert.ok(italiana.description.includes('Isaaco Sivestri'));
 
@@ -734,6 +744,10 @@ test('LYN_TEA_GARDEN_META and UNIVERSES_DATA contain GÓC VƯỜN TRÀ CỦA LYN
   assert.equal(
     filterUniverses(UNIVERSES_DATA, '', '#MùahètạinướcÝ', 'all')[0]?.id,
     'lestate-italiana-you-and-i'
+  );
+  assert.deepEqual(
+    filterUniverses(UNIVERSES_DATA, '', '#Charlẻ', 'all').map((u) => u.id),
+    ['my-beloved', 'lestate-italiana-you-and-i']
   );
 });
 
@@ -848,6 +862,38 @@ test('getTrackGenreCounts sums tracks accurately per genre', () => {
   assert.equal(counts.Ethereal, 5);
   assert.equal(counts.Lullaby + counts.Abyssal + counts.Nocturne + counts.Ethereal, counts.all);
 });
+
+test('shouldTriggerSectionTransition triggers only when moving between different sections', () => {
+  assert.equal(shouldTriggerSectionTransition('foyer', 'multiverse'), true);
+  assert.equal(shouldTriggerSectionTransition('multiverse', 'music'), true);
+  assert.equal(shouldTriggerSectionTransition('music', 'chronicles'), true);
+  assert.equal(shouldTriggerSectionTransition('chronicles', 'foyer'), true);
+  assert.equal(shouldTriggerSectionTransition('foyer', 'foyer'), false);
+  assert.equal(shouldTriggerSectionTransition('music', 'music'), false);
+});
+
+test('getSectionTransitionMeta maps each section to distinct Gothic copy and knock/bell audio cue', () => {
+  const foyer = getSectionTransitionMeta('foyer');
+  const multiverse = getSectionTransitionMeta('multiverse');
+  const music = getSectionTransitionMeta('music');
+  const chronicles = getSectionTransitionMeta('chronicles');
+
+  assert.equal(foyer.sound, 'knock');
+  assert.equal(foyer.romanIndex, 'I');
+  assert.equal(multiverse.sound, 'knock');
+  assert.equal(multiverse.romanIndex, 'II');
+  assert.equal(music.sound, 'bell');
+  assert.equal(music.romanIndex, 'III');
+  assert.equal(chronicles.sound, 'bell');
+  assert.equal(chronicles.romanIndex, 'IV');
+
+  // Every section has non-empty Vietnamese title & mystical whisper subtitle
+  for (const meta of [foyer, multiverse, music, chronicles]) {
+    assert.ok(meta.title.length > 0);
+    assert.ok(meta.subtitle.length > 0);
+  }
+});
+
 
 
 
